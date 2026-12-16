@@ -3,13 +3,16 @@ using namespace std;
 
 bool checkJobs(int startin[], int endin[], int n)
 {
+    if (n < 2)
+        return true;
+
     // making a pair of starting and ending time of job
     vector<pair<int, int> > a;
     for (int i = 0; i < n; i++)
-        a.push_back(make_pair(startin[i], endin[i]));
+        a.emplace_back(startin[i], endin[i]);
 
     // sorting according to starting time of job
-    sort(a.begin(), a.end());
+    ranges::sort(a);
 
     // starting first and second job simultaneously
     long long tv1 = a[0].second, tv2 = a[1].second;

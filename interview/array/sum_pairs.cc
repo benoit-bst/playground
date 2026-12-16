@@ -4,9 +4,9 @@ using namespace std;
 
 // O(N^2)
 // O(1)
-bool sum_pairs(int sum, vector<int>& s) {
+bool sum_pairs(int sum, span<const int> s) {
 
-    int n = s.size();
+    const auto n = ssize(s);
     for(int i = 0; i < n; i++) {
         for(int j = i + 1; j < n; j++) {
             if((s[i] + s[j]) == sum) {
@@ -20,15 +20,13 @@ bool sum_pairs(int sum, vector<int>& s) {
 // O(N*log(N) + N) -> O(N*log(N))
 // O(1)
 bool sum_pairs_with_sort(int sum, vector<int>& s) {
-    int l, r;
-
-    /* Sort the elements */
-    sort(s.begin(), s.end());
+    // Sorting is intentional: this variant modifies its input.
+    ranges::sort(s);
 
     /* Now look for the two candidates in
        the sorted array*/
-    l = 0;
-    r = s.size() - 1;
+    auto l = 0;
+    auto r = ssize(s) - 1;
     while (l < r) {
         if (s[l] + s[r] == sum)
             return true;
@@ -42,18 +40,17 @@ bool sum_pairs_with_sort(int sum, vector<int>& s) {
 
 // O(N)
 // O(N)
-bool sum_pairs_with_hash(int sum, vector<int>& s)
+bool sum_pairs_with_hash(int sum, span<const int> s)
 {
     unordered_set<int> h;
-    for (int i = 0; i < s.size(); i++)
-    {
-        int temp = sum - s[i];
+    for (const int value : s) {
+        const int temp = sum - value;
 
-        if (h.find(temp) != h.end()) {
+        if (h.contains(temp)) {
             return true;
         }
 
-        h.insert(s[i]);
+        h.insert(value);
     }
     return false;
 }

@@ -2,57 +2,45 @@
 
 using namespace std;
 
-// O(N+K) where n is the number of elements in input array and k is the range of input.
-// O(N+K)
-vector<int> counting_sort(vector<int> arr) {
+// O(N + K) time, O(N + K) space. This variant accepts non-negative values.
+vector<int> counting_sort(span<const int> arr)
+{
+    if (arr.empty())
+        return {};
+    if (ranges::any_of(arr, [](int value) { return value < 0; }))
+        throw invalid_argument("counting_sort requires non-negative values");
 
-    if (arr.size() == 0)
-        return vector<int>();
+    const auto maximum = *ranges::max_element(arr);
+    vector<size_t> counts(static_cast<size_t>(maximum) + 1);
+    for (const int value : arr)
+        ++counts[value];
 
-    int i, j;
-    // to be fast, we need to fix the max size directly
-    // So we have to know our input
-    //int a[100]={0};
-    auto finded_max = std::max_element(arr.begin(), arr.end());
-    vector<int> a(*finded_max + 1, 0);
-
-    // frequency array
-    for(i = 0; i < arr.size(); i++) {
-        (a[arr[i]])++;
-    }
-
-    vector<int>v;
-    for(i = 0; i < *finded_max + 1; i++)
-    {
-        while(a[i] != 0)
-        {
-            v.push_back(i);
-            (a[i])--;
-        }
-    }
-    return v;
+    vector<int> output;
+    output.reserve(arr.size());
+    for (const auto value : views::iota(size_t{0}, counts.size()))
+        output.insert(output.end(), counts[value], static_cast<int>(value));
+    return output;
 }
 
+// Stable counting sort, including negative values.
 void countSort(vector<int>& arr)
 {
-    int max = *max_element(arr.begin(), arr.end());
-    int min = *min_element(arr.begin(), arr.end());
-    int range = max - min + 1;
+    if (arr.empty())
+        return;
 
-    vector<int> count(range), output(arr.size());
-    for (int i = 0; i < arr.size(); i++)
-        count[arr[i] - min]++;
+    const auto [minimum, maximum] = ranges::minmax(arr);
+    const auto offset = [minimum](int value) {
+        return static_cast<size_t>(static_cast<long long>(value) - minimum);
+    };
+    vector<size_t> counts(offset(maximum) + 1);
+    for (const int value : arr)
+        ++counts[offset(value)];
+    partial_sum(counts.begin(), counts.end(), counts.begin());
 
-    for (int i = 1; i < count.size(); i++)
-        count[i] += count[i - 1];
-
-    for (int i = arr.size() - 1; i >= 0; i--) {
-        output[count[arr[i] - min] - 1] = arr[i];
-        count[arr[i] - min]--;
-    }
-
-    for (int i = 0; i < arr.size(); i++)
-        arr[i] = output[i];
+    vector<int> output(arr.size());
+    for (const int value : arr | views::reverse)
+        output[--counts[offset(value)]] = value;
+    arr = std::move(output);
 }
 
 int main()

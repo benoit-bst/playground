@@ -7,16 +7,21 @@ using namespace std;
 // O(N)
 void closest_numbers(vector<int>& input) {
 
-    map<int,int> answer;
-    for(int i = 0; i < input.size(); i++) {
-       answer.insert(pair<int,int>(input[i], 0));
+    if (input.size() < 2) {
+        cout << '\n';
+        return;
     }
 
-    sort(input.begin(), input.end());
+    map<int,int> answer;
+    for (const int value : input) {
+        answer.try_emplace(value, 0);
+    }
+
+    ranges::sort(input);
 
     // Find the smallest difference
     int smallestDifference = INT_MAX;
-    for(int i = 0; i < input.size() - 1; i++) {
+    for (size_t i = 0; i + 1 < input.size(); ++i) {
     	if(input[i + 1] - input[i] < smallestDifference) {
     		smallestDifference = input[i + 1] - input[i];
     	}
@@ -34,11 +39,11 @@ void closest_numbers(vector<int>& input) {
     }
 
     // Print solution
-    for(auto it = answer.begin(); it != answer.end(); it++) {
-		for(int i = 0; i < it->second; i++) {
-			cout<<it->first<<" ";
-		}
-	}
+    for (const auto& [value, count] : answer) {
+        for (int i = 0; i < count; ++i) {
+            cout << value << " ";
+        }
+    }
     cout << endl;
 }
 

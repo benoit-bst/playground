@@ -3,9 +3,9 @@
 using namespace std;
 
 // O(N^2)
-bool sum_of_two_values(vector<int> in, int sum) {
+bool sum_of_two_values(span<const int> in, int sum) {
 
-    int n = in.size();
+    const auto n = ssize(in);
     for (int i = 0; i < n; ++i) {
         for (int j = i + 1; j < n; ++j) {
             if (in[i] + in[j] == sum) {
@@ -19,10 +19,10 @@ bool sum_of_two_values(vector<int> in, int sum) {
 // O(N + N*log(N)) -> O(N*log(N))
 bool sum_of_two_values_2(vector<int> in, int sum) {
 
-    sort(in.begin(), in.end());
+    ranges::sort(in);
 
     int l_idx = 0;
-    int r_idx = in.size() - 1;
+    auto r_idx = ssize(in) - 1;
 
     while (l_idx < r_idx) {
         if (in[l_idx] + in[r_idx] == sum) {

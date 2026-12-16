@@ -4,48 +4,43 @@ using namespace std;
 
 struct comp
 {
-    template<typename T>
-    bool operator()(const T &l, const T &r) const
+    bool operator()(const pair<int, int>& left, const pair<int, int>& right) const
     {
-        if (l.second != r.second) {
-            return l.second > r.second;
-        }
-
-        return l.first > r.first;
+        if (left.second != right.second)
+            return left.second > right.second;
+        return left.first > right.first;
     }
 };
 
-int equalizeArray(vector<int> arr) {
+int equalizeArray(span<const int> arr)
+{
+    if (arr.empty())
+        return 0;
 
-    std::map<int, int> freq;
+    map<int, int> freq;
+    for (const int value : arr)
+        ++freq[value];
+    for (const auto& [value, count] : freq)
+        cout << "Element " << value << " occurs " << count << " times\n";
 
-    for (auto& i: arr) {
-        freq[i]++;
-    }
-    for (auto& val: freq) {
-        std::cout << "Element " << val.first << " occurs " << val.second << " times" << endl;
-    }
+    // Project on the key, then on the frequency.
+    const auto max_key = ranges::max_element(freq, {}, [](const auto& entry) {
+        return entry.first;
+    });
+    cout << "max val : " << max_key->first << " - " << max_key->second << '\n';
 
-    // max by idx
-    auto max = std::max_element(freq.begin(), freq.end());
-    cout << "max val : " << max->first << " - " << max->second << endl;
+    const auto max_frequency = ranges::max_element(freq, {}, [](const auto& entry) {
+        return entry.second;
+    });
+    cout << "max val : " << max_frequency->first << " - " << max_frequency->second << '\n';
 
-    // max by value
-    max = std::max_element(freq.begin(), freq.end(),
-    [](const pair<int, int>& p1, const pair<int, int>& p2) {
-        return p1.second < p2.second; });
-    cout << "max val : " << max->first << " - " << max->second << endl;
+    const set<pair<int, int>, comp> ordered(freq.begin(), freq.end());
+    for (const auto& [value, count] : ordered)
+        cout << '{' << value << "," << count << "}\n";
 
-    // create a set
-    std::set<std::pair<int, int>, comp> set(freq.begin(), freq.end());
-   for (auto const &pair: set) {
-        std::cout << '{' << pair.first << "," << pair.second << '}' << std::endl;
-   }
-
-   return arr.size() - max->second;
+    return static_cast<int>(arr.size()) - max_frequency->second;
 }
 
-// g++ -std=c++11 frequency_max.cc
 int main()
 {
     vector<int> input = {2, 2, 2, 3, 1};

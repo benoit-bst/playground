@@ -2,59 +2,37 @@
 
 using namespace std;
 
-// time:  O((n*k)log(n*k))
-// space: O(n*k)
-void mergeKArrays(vector<vector<int>>& arr, vector<int>& output)
+// O(M log M) time, O(M) output space, where M is the total element count.
+void mergeKArrays(span<const vector<int>> arr, vector<int>& output)
 {
-    int c = 0;
-
-    //traverse the matrix
-    for(int i = 0; i < arr.size(); i++)
-    {
-        for(int j = 0; j < arr[i].size(); j++)
-            output[c++] = arr[i][j];
-    }
-
-    //sort the array
-    sort(output.begin(), output.end());
+    output.clear();
+    ranges::copy(arr | views::join, back_inserter(output));
+    ranges::sort(output);
 }
 
-typedef pair<int, pair<int, int> > ppi;
-
-// time:  O((n*k)log(k))
-// space: O(n*k)
-void mergeKArrays_heap(vector<vector<int> >& arr, vector<int>& output)
+// O(M log K) time, O(K) heap space in addition to the output.
+// Each input row must already be sorted.
+void mergeKArrays_heap(span<const vector<int>> arr, vector<int>& output)
 {
+    using Entry = tuple<int, size_t, size_t>; // value, row, column
+    priority_queue<Entry, vector<Entry>, greater<>> pending;
+    output.clear();
 
-    // Create a min heap with k heap nodes. Every
-    // heap node has first element of an array
-    priority_queue<ppi, vector<ppi>, greater<ppi> > pq;
+    for (size_t row = 0; row < arr.size(); ++row) {
+        if (!arr[row].empty())
+            pending.emplace(arr[row].front(), row, 0);
+    }
 
-    for (int i = 0; i < arr.size(); i++)
-        pq.push({ arr[i][0], { i, 0 } });
+    while (!pending.empty()) {
+        const auto [value, row, column] = pending.top();
+        pending.pop();
+        output.push_back(value);
 
-    // Now one by one get the minimum element
-    // from min heap and replace it with next
-    // element of its array
-    while (pq.empty() == false) {
-        ppi curr = pq.top();
-        pq.pop();
-
-        // i ==> Array Number
-        // j ==> Index in the array number
-        int i = curr.second.first;
-        int j = curr.second.second;
-
-        output.push_back(curr.first);
-
-        // The next element belongs to same array as
-        // current.
-        if (j + 1 < arr[i].size())
-            pq.push({ arr[i][j + 1], { i, j + 1 } });
+        if (column + 1 < arr[row].size())
+            pending.emplace(arr[row][column + 1], row, column + 1);
     }
 }
 
-// Driver code
 int main()
 {
     {
@@ -63,12 +41,12 @@ int main()
             {6, 7, 8, 9, 10},
             {11, 12, 13}
         };
-        vector<int> output(13);
+        vector<int> output;
 
         mergeKArrays(arr, output);
 
-        for (int i = 0; i < output.size(); ++i) {
-            cout << output[i] << " ";
+        for (const int value : output) {
+            cout << value << " ";
         } cout << endl;
     }
     {
@@ -81,8 +59,8 @@ int main()
 
         mergeKArrays_heap(arr, output);
 
-        for (int i = 0; i < output.size(); ++i) {
-            cout << output[i] << " ";
+        for (const int value : output) {
+            cout << value << " ";
         } cout << endl;
     }
 	return 0;

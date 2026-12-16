@@ -30,32 +30,10 @@ using namespace std;
 // for each iteration we return the number of stick remaining
 
 void cut_the_stick(vector<int>& sticks) {
-    sort(sticks.begin(), sticks.end());
-
-    int count = 1;
-    int tmp = sticks.size();
-
-    // Corner case
-	if(sticks.size() == 1) {
-		cout<<"1";
-	}
-	if(sticks.size() <= 0) {
-		cout<<"0";
-	}
-	cout << tmp << endl;
-
-	for(int i = 1; i < sticks.size(); ++i) {
-
-		if(sticks[i] != sticks[i-1]) {
-
-			tmp -= count;
-
-			cout << tmp << endl;
-			count = 1;
-
-		} else {
-			count++;
-		}
+    ranges::sort(sticks);
+    for (size_t i = 0; i < sticks.size(); ++i) {
+        if (i == 0 || sticks[i] != sticks[i - 1])
+            cout << sticks.size() - i << '\n';
     }
 }
 

@@ -3,22 +3,22 @@
 using namespace std;
 
 
-vector<int> climbingLeaderboard(vector<int> ranked, vector<int> player) {
+vector<int> climbingLeaderboard(vector<int> ranked, span<const int> player) {
 
-    vector<int> position;
-    position.resize(player.size());
-    std::sort(ranked.begin(), ranked.end());
+    vector<int> position(player.size());
+    ranges::sort(ranked);
 
     for (size_t i = 0; i < player.size(); ++i) {
 
         // erase duplicate
-        ranked.erase(unique(ranked.begin(),ranked.end()),ranked.end());
+        const auto duplicates = ranges::unique(ranked);
+        ranked.erase(duplicates.begin(), duplicates.end());
 
         for (auto val : ranked)
             cout << val << " ";
         cout << endl;
 
-        auto upper1 = std::upper_bound(ranked.begin(), ranked.end(), player[i]);
+        auto upper1 = ranges::upper_bound(ranked, player[i]);
         position[i] = ranked.size() - (upper1 - ranked.begin()) + 1;
         cout << position[i]<< endl;
         ranked.insert (upper1, player[i] );
@@ -26,7 +26,7 @@ vector<int> climbingLeaderboard(vector<int> ranked, vector<int> player) {
     return position;
 }
 
-// g++ -std=c++11 Climbing_the_Leaderboard.cc
+// c++ -std=c++20 Climbing_the_Leaderboard.cc
 int main()
 {
     vector<int> ranked = {100, 100, 50, 40, 40, 20, 10};

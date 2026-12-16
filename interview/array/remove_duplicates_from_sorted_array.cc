@@ -2,49 +2,22 @@
 
 using namespace std;
 
-// time : O(N)
-// space : O(1)
-int inplace_remove_duplicates(vector<int>& arr)
+// O(N) time, O(1) extra space. The unique prefix is followed by unspecified values.
+int inplace_remove_duplicates(span<int> arr)
 {
-    int n = arr.size();
-    if (n == 0 || n == 1)
-        return n;
-
-    // To store index of next unique element
-    int j = 0;
-
-    // Doing same as done in Method 1
-    // Just maintaining another updated index i.e. j
-    for (int i = 0; i < n - 1; i++) {
-        if (arr[i] != arr[i + 1]) {
-            arr[j++] = arr[i];
-        }
-    }
-
-    arr[j++] = arr[n-1];
-
-    return j;
+    if (arr.empty())
+        return 0;
+    return static_cast<int>(ranges::unique(arr).begin() - arr.begin());
 }
 
-// time : O(N + N*log(N)) -> O(N*log(N))
-// space : O(U) with U = the number of unique number
+// O(N log N) time, O(N) space. Sort the input and return a unique copy.
 vector<int> remove_duplicates(vector<int>& arr)
 {
-    int n = arr.size();
-	if (n == 0 || n == 1)
-		return arr;
-
-    sort(arr.begin(), arr.end());
-    vector<int> temp;
-
-    temp.push_back(arr[0]);
-	for (int i = 1; i < n; i++)
-    {
-		if (arr[i] != arr[i - 1]) {
-			temp.push_back(arr[i]);
-        }
-    }
-    return temp;
+    ranges::sort(arr);
+    auto result = arr;
+    const auto duplicates = ranges::unique(result);
+    result.erase(duplicates.begin(), duplicates.end());
+    return result;
 }
 
 int main()
@@ -54,15 +27,15 @@ int main()
 
         int n = inplace_remove_duplicates(arr);
 
-        for (int i=0; i<n; i++)
-            cout << arr[i] << " ";
+        for (const int value : arr | views::take(n))
+            cout << value << " ";
         cout << endl;
     }
     {
         vector<int> arr = {2, 1, 2, 3, 4, 5, 4, 5, 4};
         auto res = remove_duplicates(arr);
-        for (int i = 0; i < res.size(); i++)
-            cout << res[i] << " ";
+        for (const int value : res)
+            cout << value << " ";
         cout << endl;
     }
 	return 0;

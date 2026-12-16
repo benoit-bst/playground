@@ -2,40 +2,27 @@
 
 using namespace std;
 
-// time : O(N*logN)
-// space: O(1)
+// O(N log N) time, O(N) space for the input copy.
 void smallest_largest_elem_sort(vector<int> arr)
 {
-    if (arr.size() == 0) {
+    if (arr.empty())
         return;
-    }
 
-    sort(arr.begin(), arr.end());
-
-    cout << "first  : " << *arr.begin() << endl;
-    cout << "second : " << arr[arr.size() - 1] << endl;
+    ranges::sort(arr);
+    cout << "first  : " << arr.front() << '\n';
+    cout << "second : " << arr.back() << '\n';
 }
 
-// time : O(N)
-// space: O(1)
-void smallest_largest_elem(vector<int> arr)
+// O(N) time, O(1) extra space.
+void smallest_largest_elem(span<const int> arr)
 {
-    int smallest = arr[0];
-    int largest = arr[0];
+    if (arr.empty())
+        return;
 
-    for (auto _val : arr) {
-        if (_val < smallest) {
-            smallest = _val;
-        }
-        if (_val > largest) {
-            largest = _val;
-        }
-    }
-
-    cout << "first  : " << smallest << endl;
-    cout << "second : " << largest << endl;
+    const auto [smallest, largest] = ranges::minmax_element(arr);
+    cout << "first  : " << *smallest << '\n';
+    cout << "second : " << *largest << '\n';
 }
-
 
 int main()
 {

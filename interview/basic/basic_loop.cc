@@ -2,9 +2,9 @@
 
 using namespace std;
 
-void backtracking(vector<vector<size_t> >& matrix, vector<vector<bool> >& checked, int x, int y) {
+void backtracking(const vector<vector<size_t>>& matrix, vector<vector<bool>>& checked, int x, int y) {
 
-    if (x >= matrix.size() || y >= matrix.size() || x < 0 || y < 0 || checked[x][y] == true)
+    if (x < 0 || y < 0 || x >= ssize(matrix) || y >= ssize(matrix[x]) || checked[x][y])
         return;
 
     cout << matrix[x][y] << " ";
@@ -19,7 +19,7 @@ void backtracking(vector<vector<size_t> >& matrix, vector<vector<bool> >& checke
 int main()
 {
     vector<string> in = {"A", "B", "C", "D", "E", "F"};
-    int n = in.size();
+    const auto n = ssize(in);
 
     {
         /*
@@ -28,8 +28,8 @@ int main()
          * F,E,D,C,B,A
          */
         cout << "-----------------" << endl;
-        for (int j = n - 1; j >= 0; --j) {
-            cout << in[j] << " ";
+        for (const auto& value : in | views::reverse) {
+            cout << value << " ";
         }
         cout << endl;
     }
@@ -99,9 +99,9 @@ int main()
          * F,A F,B F,C F,D F,E F,F
          */
         cout << "-----------------" << endl;
-        for (int i = 0; i < n; ++i) {
-            for (int j = 0; j < n; ++j) {
-                cout << in[i] << "," << in[j] << " ";
+        for (const auto& first : in) {
+            for (const auto& second : in) {
+                cout << first << "," << second << " ";
             }
             cout << endl;
         }
@@ -117,8 +117,7 @@ int main()
         { 1, 2, 3, 4, 5, 6, 7, 8, 9 },
         { 1, 2, 3, 4, 5, 6, 7, 8, 9 }
     };
-    int row = matrix.size();
-    int col = matrix[0].size();
+    const auto row = matrix.size();
     {
         /*
          * O(N^2)
@@ -136,10 +135,9 @@ int main()
          */
         cout << "-----------------" << endl;
         // row
-        for (size_t x = 0; x < row; ++x) {
-            // col
-            for (size_t y = 0; y < col; ++y) {
-                cout << matrix[x][y] << " ";
+        for (const auto& values : matrix) {
+            for (const auto value : values) {
+                cout << value << " ";
             }
             cout << endl;
         }
@@ -163,8 +161,8 @@ int main()
         // row
         for (size_t x = 0; x < row; ++x) {
             // col
-            for (size_t y = x; y < col; ++y) {
-                cout << matrix[x][y] << " ";
+            for (const auto value : matrix[x] | views::drop(x)) {
+                cout << value << " ";
             }
             cout << endl;
         }
@@ -188,14 +186,14 @@ int main()
         // row
         for (size_t x = 0; x < row; ++x) {
             // col
-            for (size_t y = 0; y <= x; ++y) {
-                cout << matrix[x][y] << " ";
+            for (const auto value : matrix[x] | views::take(x + 1)) {
+                cout << value << " ";
             }
             cout << endl;
         }
     }
     {
-        int N = 3; //sub matrix size
+        constexpr size_t N = 3; //sub matrix size
         int start_index_x = 0;
         int start_index_y = 0;
         /*
@@ -222,14 +220,10 @@ int main()
          * flood recursion
          */
         cout << "-----------------" << endl;
-        vector<vector<bool> > checked;
-        checked.resize(matrix.size());
-        for (int i = 0; i < matrix.size(); ++i) {
-            checked[i].resize(matrix[i].size());
-            for (auto _row : checked[i]) {
-                _row = false;
-            }
-        }
+        vector<vector<bool>> checked;
+        checked.reserve(matrix.size());
+        for (const auto& values : matrix)
+            checked.emplace_back(values.size(), false);
 
         backtracking(matrix, checked, 0, 0);
         cout << endl;
@@ -266,17 +260,17 @@ int main()
         cout << endl;
 
         /* Check lower diagonal on left side */
-        for (int i = start_x, j = start_y; i < matrix.size() && j >= 0; i++, j--)
+        for (int i = start_x, j = start_y; i < ssize(matrix) && j >= 0; i++, j--)
             cout << matrix[i][j]<< " ";
         cout << endl;
 
         /* Check upper diagonal on right side */
-        for (int i = start_x, j = start_y; j < matrix.size() && i >= 0; i--, j++)
+        for (int i = start_x, j = start_y; j < ssize(matrix) && i >= 0; i--, j++)
             cout << matrix[i][j]<< " ";
         cout << endl;
 
         /* Check lower diagonal on right side */
-        for (int i = start_x, j = start_y; j < matrix.size() && i < matrix.size(); i++, j++)
+        for (int i = start_x, j = start_y; j < ssize(matrix) && i < ssize(matrix); i++, j++)
             cout << matrix[i][j]<< " ";
         cout << endl;
 

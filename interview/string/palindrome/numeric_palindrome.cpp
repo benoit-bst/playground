@@ -1,68 +1,31 @@
-#include <iostream>
-#include <string>
 #include <algorithm>
-
+#include <iostream>
+#include <ranges>
+#include <string>
 
 using namespace std;
 
-// is pal ?
-// time complexity O(number of digit)
-// space complexity O(1)
+// O(D) time and space, where D is the number of digits.
 bool number_is_palindrome(long long input_val)
 {
-    bool is_pal = false;
-
-    // limit min
-    if (input_val >= 0 && input_val < 10)
-        return true;
-
-    // limit max
-    if (input_val < 0 && input_val > 10000000000) {
-        std::cerr << "out of range";
-        return is_pal;
-    }
-
-    std::string input_string = std::to_string(input_val);
-    std::string reverse_string(input_string);
-    reverse(reverse_string.begin(), reverse_string.end());
-
-    if (input_string == reverse_string) {
-        return true;
-    } else {
+    if (input_val < 0)
         return false;
-    }
+
+    const auto digits = to_string(input_val);
+    return ranges::equal(digits, digits | views::reverse);
 }
 
-// is pal ?
-// time complexity O(number of digit / 2)
-// space complexity O(1)
+// Compare only half the digits; the string still requires O(D) space.
 bool number_is_palindrome_2(long long input_val)
 {
-    bool is_pal = false;
+    if (input_val < 0)
+        return false;
 
-    // limit min
-    if (input_val >= 0 && input_val < 10)
-        return true;
-
-    // limit max
-    if (input_val < 0 && input_val > 10000000000) {
-        std::cerr << "out of range";
-        return is_pal;
-    }
-
-    std::string input_string = std::to_string(input_val);
-
-    // Traversing through the string
-    for (int i = 0; i < input_string.length() / 2; ++i) {
-
-        if (input_string[i] != input_string[input_string.length() -1 - i])
-            return false;
-    }
-    return true;
+    const auto digits = to_string(input_val);
+    return ranges::equal(digits | views::take(digits.size() / 2),
+                         digits | views::reverse | views::take(digits.size() / 2));
 }
 
-/* Driver program */
-// g++ -std=c++11 numeric_palindrome.cpp
 int main()
 {
     int val = 3;

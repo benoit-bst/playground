@@ -1,18 +1,19 @@
-// g++ -std=c++11 overloading_sort.cpp
+// c++ -std=c++20 overloading_sort.cpp
 #include <iostream>
 #include <vector>
 #include <algorithm>
+#include <string>
+#include <string_view>
 
 using namespace std;
 
-bool my_compare(string a, string b)
+bool my_compare(string_view a, string_view b)
 {
     // Check if a string is present as
     // prefix in another string, then
     // compare the size of the string
     // and return the larger size
-    if (a.compare(0, b.size(), b) == 0
-        || b.compare(0, a.size(), a) == 0)
+    if (a.starts_with(b) || b.starts_with(a))
 
         return a.size() > b.size();
 
@@ -22,14 +23,12 @@ bool my_compare(string a, string b)
         return a < b;
 }
 
-// Program for zig-zag conversion of array
-// time complexity : O(N)
-// space complexity : O(1)
+// Sort lexicographically, but place a longer string before its prefix.
+// time complexity : O(N log N) comparisons
 void sort_files(vector<string>& files)
 {
-    // Comparator function to sort the
-    // array of string wrt given conditions
-    sort(files.begin(), files.end(), my_compare);
+    // The comparator accepts string_view to avoid copying strings.
+    ranges::sort(files, my_compare);
 }
 
 // Driver program
@@ -38,15 +37,15 @@ int main()
     vector<string> files = {"IMG2.img", "IMG10.img", "IMG5.img", "IMG23.img", "IMG3.img", "IMG4.img", "IMG1.img"};
     sort_files(files);
 
-    for (int i=0; i < files.size(); ++i)
-        cout << files[i] << " ";
+    for (const auto& file : files)
+        cout << file << " ";
     cout << endl;
 
     files = {"batman", "bat", "apple", "titi", "zerz"};
     sort_files(files);
 
-    for (int i=0; i < files.size(); ++i)
-        cout << files[i] << " ";
+    for (const auto& file : files)
+        cout << file << " ";
     cout << endl;
     return 0;
 }
