@@ -61,6 +61,8 @@ int main() {
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**What is the main danger of string_view?**
+
+**Short answer:** It borrows a pointer and length without extending the owner's
+lifetime, so destruction or storage-invalidating mutation can leave it dangling. It need
+not be null-terminated; use string when ownership or an independent copy is required.

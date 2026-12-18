@@ -37,12 +37,31 @@ behavior. Receiver flow-control limits are not the same as network congestion.
 Questions worth answering precisely:
 
 - Does the application reuse connections, or pay DNS/TCP/TLS setup repeatedly?
+
+  **Answer guide:** Measure connection reuse and setup duration separately from request
+  handling. Reuse can avoid handshakes but requires bounded pools and correct
+  lifetime/failure handling.
 - Are timeouts connect, read, request-total or idle deadlines?
+
+  **Answer guide:** Identify each timer's boundary; a read or idle timeout does not
+  necessarily bound the whole operation. Propagate an overall deadline where required.
 - Is delay before bytes are sent, on the wire, or while the server is queued?
+
+  **Answer guide:** Timestamp pool wait, connection setup, send, server admission and
+  response boundaries; compare both ends rather than inferring the cause from one
+  duration.
 - Could packet loss produce head-of-line blocking for multiple HTTP/2 streams
   sharing one TCP connection?
+
+  **Answer guide:** Yes: TCP's ordered byte stream can hold up delivery across multiplexed
+  HTTP/2 streams when earlier bytes are missing. Confirm loss/retransmission and timing
+  before attributing the slowdown.
 - Are retransmissions caused by congestion, physical errors, reordering or a
   measurement artifact? Retransmissions alone do not prove the cause.
+
+  **Answer guide:** Correlate both endpoint counters with captures, switch/NIC errors and
+  queue/drop signals. Reordering and capture offloads can mislead; verify the observation
+  before choosing a congestion or hardware fix.
 
 ## 3. DNS
 
@@ -167,3 +186,37 @@ Scope duration, filters and data handling before using them.
 - [Linux nf_conntrack sysctls](https://docs.kernel.org/networking/nf_conntrack-sysctl.html)
 - [DNS concepts — RFC 1034](https://www.rfc-editor.org/rfc/rfc1034)
 - [eBPF documentation](https://docs.kernel.org/bpf/)
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| ARP | Address Resolution Protocol — resolves IPv4 addresses to local-link hardware addresses. |
+| BGP | Border Gateway Protocol — exchanges reachability and routing policy between peers. |
+| CNI | Container Network Interface — a plugin interface for configuring container networking. |
+| CPU | Central Processing Unit — the processor executing instructions. |
+| CoreDNS | A DNS-server project commonly used for Kubernetes service discovery; a product name, not a separate acronym. |
+| DNS | Domain Name System — resolves names and other records through a distributed namespace. |
+| ECMP | Equal-Cost Multi-Path — forwarding over multiple eligible equal-cost paths. |
+| HTTP | Hypertext Transfer Protocol — an application-layer request/response protocol. |
+| ICMP | Internet Control Message Protocol — IP control and error messages. |
+| IP | Internet Protocol — addressing and routing packets across networks. |
+| IPv4 | Internet Protocol version 4 — the IP version with 32-bit addresses. |
+| MTU | Maximum Transmission Unit — the largest packet size supported on a link/path without the relevant fragmentation. |
+| NAT | Network Address Translation — rewrites network addresses and often transport ports. |
+| NIC | Network Interface Card — the network adapter. |
+| NXDOMAIN | Non-Existent Domain — DNS response indicating the queried domain name does not exist. |
+| PMTUD | Path MTU Discovery — determines a usable packet size along a network path. |
+| RDMA | Remote Direct Memory Access — registered-memory communication using an RDMA-capable device/transport. |
+| RFC | Request for Comments — a numbered publication series including Internet standards. |
+| RTT | Round-Trip Time — elapsed time to reach a peer and receive a response/acknowledgement. |
+| SERVFAIL | Server Failure — DNS response indicating the server could not complete the query. |
+| SRE | Site Reliability Engineering — engineering service reliability and sustainable operations. |
+| TCP | Transmission Control Protocol — a reliable, ordered byte-stream transport. |
+| TIME_WAIT | TCP state retaining recently closed connection identity to handle delayed segments; not an acronym. |
+| TLS | Transport Layer Security — authenticated and encrypted transport sessions. |
+| TTL | Time To Live — a cache lifetime in DNS or a hop-limit field in IPv4, depending on context. |
+| XDP | eXpress Data Path — an early Linux network packet-processing hook. |
+| cgroup | Control Group — Linux resource accounting and control for groups of tasks. |
+| eBPF | Extended Berkeley Packet Filter — verified programs used for Linux tracing, networking and other hooks. |
+| p99 | 99th percentile — the value at or below which approximately 99% of observations fall. |

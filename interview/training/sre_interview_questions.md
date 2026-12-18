@@ -8,7 +8,7 @@ Examples below are illustrative targets and scenarios—not measured production 
 
 ## How to use this guide
 
-For each question, practice a two-minute answer, then explore the follow-ups.
+Read the short answer first, then use the optional detail to practice follow-ups.
 Use this structure for open-ended problems:
 
 1. **Clarify:** users, critical journeys, workload, failure scope and constraints.
@@ -39,6 +39,10 @@ deep explanations, worked examples and troubleshooting exercises:
 
 ### What is the difference?
 
+**Short answer:** An SLI measures service behavior; an SLO sets its target over a
+window. An SLA is a contractual commitment, while the error budget is the bad service
+the SLO permits.
+
 | Term | Meaning | Main audience |
 | --- | --- | --- |
 | SLI — Service Level Indicator | A measured property of the service, ideally reflecting user experience | Engineering and service owners |
@@ -65,10 +69,35 @@ Do not convert a request-based budget into minutes without stating additional
 traffic assumptions. A time-based 99.9% target over 30 days permits 43.2 minutes
 of bad service under that separate measurement model.
 
-**Follow-ups:** Why not 100%? How do you handle partial failures? What happens
-when the budget is exhausted? How would you alert on fast and slow budget burn?
+**Why not target 100%?**
+
+**Short answer:** An absolute target permits no failure budget and is generally
+unattainable or prohibitively expensive. Choose a target justified by user needs and
+business trade-offs.
+
+**How do you handle partial failures?**
+
+**Short answer:** Measure success at the user-journey or request boundary, segment
+meaningful impact and define eligibility explicitly. Do not let a healthy aggregate hide
+a broken zone or customer cohort.
+
+**What happens when the budget is exhausted?**
+
+**Short answer:** Follow the agreed error-budget policy: prioritize reliability and
+restrict risky changes while allowing justified repairs or exceptions. The response is a
+negotiated operating policy, not an automatic universal feature freeze.
+
+**How do you alert on fast and slow budget burn?**
+
+**Short answer:** Use multi-window burn-rate conditions to catch severe ongoing failures
+quickly and sustained smaller failures more slowly. Set thresholds from the SLO window,
+traffic and response policy, and handle missing/low-volume data.
 
 ### Which SLIs would you choose for a Kubernetes platform?
+
+**Short answer:** Measure user journeys: successful/timely API calls, scheduling,
+supported rollouts, service connectivity and DNS. Define eligibility and measurement
+boundaries; CPU usage alone is a diagnostic signal, not a user-facing SLI.
 
 Choose a small number of user journeys, not every available infrastructure metric.
 
@@ -89,6 +118,11 @@ stop existing pods from serving traffic.
 ## 2. Introducing SLOs across a company
 
 ### How would you lead this change as a Staff SRE?
+
+**Short answer:** Start with an owned, business-critical pilot and reliable
+measurements, then agree on realistic targets and error-budget actions. Review outcomes
+with product/engineering and expand using templates and coaching rather than imposing
+identical targets everywhere.
 
 > “I would first understand how the organization currently trades reliability
 > against feature delivery. An SLO program is a decision-making mechanism, not
@@ -115,6 +149,10 @@ the number of dashboards created.
 
 ## 3. One Kubernetes cluster or several?
 
+**Short answer:** Use one cluster for simpler operations and resource pooling when
+isolation requirements allow it. Split clusters for meaningful trust, failure or
+lifecycle boundaries, and account for fleet complexity and correlated dependencies.
+
 Start with failure domains, trust boundaries, operating capacity and cost—not
 “multi-cluster is always safer.”
 
@@ -139,6 +177,10 @@ regional resilience.
 cluster? Use progressive rollout, scoped credentials, canaries and independent recovery paths.
 
 ## 4. How would you size a Kubernetes cluster?
+
+**Short answer:** Estimate peak multidimensional demand, subtract system overhead and
+reserve capacity for the chosen failures and maintenance. Include placement/storage/IP
+constraints and control-plane load, then validate with load and failure tests.
 
 1. **Characterize demand:** steady/peak workload, growth, burstiness, latency needs,
    CPU, memory, disk/network I/O, GPUs and stateful constraints.
@@ -176,6 +218,11 @@ safely downgraded.
 
 ## 5. Which signals suggest trouble over the next seven days?
 
+**Short answer:** Look for shrinking failover headroom, time-to-limit trends,
+resource/telemetry saturation, expiring certificates and failed backups. Combine history
+with upcoming changes and turn uncertain forecasts into owned actions rather than
+promising an outage prediction.
+
 > “I would not promise to predict an outage. I would look for trends showing that
 > the platform is approaching a limit or accumulating operational risk.”
 
@@ -199,6 +246,10 @@ prediction.
 ## 6. Intermittent or tail latency
 
 ### “The service is randomly slow. How do you investigate?”
+
+**Short answer:** Scope the affected requests and compare their latency, errors and
+throughput with a healthy baseline. Correlate changes, separate queueing from service
+time with traces/profiles, and test one hypothesis while mitigating user impact.
 
 > “I would first establish the affected user journey, time range and blast
 > radius, then compare slow requests against a healthy baseline.”
@@ -230,8 +281,23 @@ A service healthy at 100 requests/s but slow at 150 may be crossing a nonlinear
 saturation point. Retries can amplify the queue: use bounded retries, deadlines,
 backoff with jitter and load shedding where appropriate.
 
-**Follow-ups:** How do you investigate with incomplete tracing? What if only one
-zone is affected? How do you distinguish a slow dependency from client-side queueing?
+**How do you investigate with incomplete tracing?**
+
+**Short answer:** Correlate request IDs, boundary metrics, logs, profiles and controlled
+synthetic requests. State blind spots and add narrowly scoped instrumentation to
+distinguish the leading hypotheses.
+
+**What if only one zone is affected?**
+
+**Short answer:** Compare zone-specific traffic, capacity, instances, dependencies and
+network paths against healthy zones. Shift traffic only if receiving zones have verified
+headroom and the move will not spread overload.
+
+**How do you distinguish a slow dependency from client-side queueing?**
+
+**Short answer:** Measure connection-pool/worker wait separately from request
+send-to-response time. Compare client and server boundary timings; a long client
+duration alone does not prove a slow dependency.
 
 ## 7. Regional failure and disaster recovery
 
@@ -287,8 +353,11 @@ Avoid deploying multiple speculative fixes simultaneously or waiting for a full
 root cause before mitigating. Preserve a timeline and useful evidence without
 letting investigation block urgent user-impact reduction.
 
-**Behavioral prompt:** Describe an incident where your first hypothesis was wrong.
-What changed your mind, and what did you improve afterward?
+**Describe an incident where your first hypothesis was wrong. What changed your mind?**
+
+**Answer outline:** Use a real example: name the contradictory observation, how you
+changed the hypothesis and mitigation, and the measured outcome. Finish with one lasting
+improvement; do not invent an incident or metrics.
 
 ## 9. Kubernetes troubleshooting drills
 
@@ -337,14 +406,46 @@ would provide, its limitations, and its operational/privacy cost.
 Practice concise answers to:
 
 - How do deadlines, retries, exponential backoff and jitter interact with overload?
+
+  **Short answer:** A deadline bounds total work; retry budgets limit amplification, while
+  backoff and jitter spread attempts. Retries must fit the remaining deadline and be safe
+  for the operation.
 - What makes an operation idempotent, and where does its deduplication state live?
+
+  **Short answer:** Repeating the same logical operation must not repeat its effect.
+  Persist a scoped request key/outcome at the effect's transactional boundary, with an
+  explicit retention and failure policy.
 - How do queues provide backpressure, and what happens when consumers stay slower?
+
+  **Short answer:** A bounded queue exposes overload so producers can slow, reject or shed
+  work. If arrivals remain faster than completions, latency and backlog grow until
+  admission or capacity changes.
 - How do replication, consensus and quorum differ? What guarantees are needed?
+
+  **Short answer:** Replication copies state, consensus agrees on decisions, and a quorum
+  is a participating subset used by a protocol. Required consistency, durability and
+  failure assumptions determine which combination is sufficient.
 - During a network partition, which operations may block or become unavailable to
   preserve the chosen consistency model? Avoid “CAP means always pick two.”
+
+  **Short answer:** A linearizable quorum service rejects or blocks operations without a
+  suitable quorum. Other designs may serve stale reads or accept conflicting writes only
+  if their explicit consistency and reconciliation contracts allow it.
 - How do you prevent a thundering herd, cache stampede or hot partition?
+
+  **Short answer:** Use request coalescing, jittered expiration/retries, bounded
+  concurrency and carefully designed partition keys. Shard or replicate hot work where
+  correctness allows, and verify that protection does not merely move the bottleneck.
 - How do canaries, progressive delivery and automated rollback limit blast radius?
+
+  **Short answer:** Expose a small independent cohort first and advance only when
+  user-impact and correctness gates pass. Keep rollback compatible and test that shared
+  dependencies cannot bypass the intended isolation.
 - How do you roll back code when a database migration is not backward-compatible?
+
+  **Short answer:** You may not be able to roll back safely without data repair or a
+  forward fix. Prefer expand/contract migrations and mixed-version compatibility, with
+  tested backups and a recovery plan before destructive changes.
 
 Good answers discuss failure behavior, observability and recovery—not just a
 normal-operation architecture diagram. A rollback is safe only when state and
@@ -353,6 +454,10 @@ schema compatibility support it.
 ## 12. Automation, toil, security and cost
 
 ### What would you automate first?
+
+**Short answer:** Prioritize frequent, risky, repetitive work with measurable
+operational cost; fix the root cause of recurring toil when possible. Add idempotency,
+scoped permissions, dry runs, auditability and a safe escape hatch.
 
 Identify repetitive, manual, automatable work without enduring value. Measure
 frequency, effort, risk and interruption cost. Fix the source of recurring toil
@@ -364,12 +469,20 @@ engineering/maintenance cost with expected benefit.
 
 ### How do reliability and security interact?
 
+**Short answer:** Least privilege, rotation and patching reduce outage risks, but
+recovery must also survive identity or secret-service failures. Test approved
+break-glass paths rather than weakening controls during incidents.
+
 Discuss least privilege, short-lived credentials, secret rotation, patching,
 network boundaries and audited break-glass access. Recovery must still work when
 a primary identity or secret-management dependency fails; test the approved path.
 Do not weaken security controls merely to make troubleshooting easier.
 
 ### How would you reduce cost without damaging reliability?
+
+**Short answer:** Remove waste and right-size against measured demand and user
+objectives, preserving failure headroom. Assess unit cost, recovery risk and
+interruption tolerance before changing hardware, retention or capacity type.
 
 Use workload demand and user objectives: right-size requests, remove waste,
 choose appropriate hardware/storage and review retention/cardinality. Preserve
@@ -419,3 +532,48 @@ latency aggregation. Clarify exact vs approximate answers and memory limits.
 - [ ] Justify data-structure choices and their actual complexity guarantees.
 - [ ] Prepare questions about the team's on-call load, ownership, SLO policy,
       recurring toil, incident culture and current reliability investments.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| API | Application Programming Interface — the contract exposed to callers. |
+| BGP | Border Gateway Protocol — exchanges reachability and routing policy between peers. |
+| CAP | Consistency, Availability, Partition tolerance — a theorem about guarantees during network partitions. |
+| CNI | Container Network Interface — a plugin interface for configuring container networking. |
+| CPU | Central Processing Unit — the processor executing instructions. |
+| CUDA | Compute Unified Device Architecture — NVIDIA's GPU programming platform. |
+| CoreDNS | A DNS-server project commonly used for Kubernetes service discovery; a product name, not a separate acronym. |
+| DNS | Domain Name System — resolves names and other records through a distributed namespace. |
+| GC | Garbage Collection — automatic reclamation of unused managed memory. |
+| GPU | Graphics Processing Unit — a processor suited to highly parallel computation. |
+| HTTP | Hypertext Transfer Protocol — an application-layer request/response protocol. |
+| I/O | Input/Output — transfers between a processor/application and devices or external systems. |
+| IOPS | Input/Output Operations Per Second — storage operation rate. |
+| IP | Internet Protocol — addressing and routing packets across networks. |
+| IPv4 | Internet Protocol version 4 — the IP version with 32-bit addresses. |
+| LLM | Large Language Model — a model trained to process and generate language/token sequences. |
+| LRU | Least Recently Used — evicts the entry unused for the longest time. |
+| MTTR | Mean Time To Recovery/Repair/Resolution — define the exact incident clock before comparing this metric. |
+| NCCL | NVIDIA Collective Communications Library — GPU collective-communication primitives. |
+| NIC | Network Interface Card — the network adapter. |
+| NUMA | Non-Uniform Memory Access — memory latency/bandwidth depends on processor-to-memory locality. |
+| NVIDIA | A GPU vendor and brand name, not a standard acronym to expand. |
+| OOM | Out Of Memory — memory allocation cannot be satisfied under the applicable constraints. |
+| RBAC | Role-Based Access Control — permissions assigned through roles and bindings. |
+| RDMA | Remote Direct Memory Access — registered-memory communication using an RDMA-capable device/transport. |
+| RPO | Recovery Point Objective — acceptable data-loss interval. |
+| RSS | Resident Set Size for memory accounting; Receive Side Scaling for NIC packet distribution. |
+| RTO | Recovery Time Objective in disaster recovery; Retransmission Timeout in TCP. |
+| SLA | Service Level Agreement — a contractual service commitment. |
+| SLI | Service Level Indicator — a measured service-quality signal. |
+| SLO | Service Level Objective — a target for an SLI over a defined window. |
+| SRE | Site Reliability Engineering — engineering service reliability and sustainable operations. |
+| TCP | Transmission Control Protocol — a reliable, ordered byte-stream transport. |
+| TLS | Transport Layer Security — authenticated and encrypted transport sessions. |
+| TTL | Time To Live — a cache lifetime in DNS or a hop-limit field in IPv4, depending on context. |
+| UDP | User Datagram Protocol — a datagram transport without TCP's built-in reliable ordered stream. |
+| WAL | Write-Ahead Log — records changes durably before applying them to main storage. |
+| p50 | 50th percentile — the median of the measured distribution. |
+| p95 | 95th percentile — the value at or below which approximately 95% of observations fall. |
+| p99 | 99th percentile — the value at or below which approximately 99% of observations fall. |

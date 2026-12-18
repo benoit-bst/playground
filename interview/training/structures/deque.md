@@ -58,6 +58,8 @@ int main() {
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**Why choose deque rather than vector?**
+
+**Short answer:** Segmented storage supports O(1) indexing and efficient growth at both
+ends without moving existing elements. It is not contiguous, and iterator invalidation
+differs from reference invalidation; use vector for contiguous scans and borrowed spans.

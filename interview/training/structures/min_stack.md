@@ -55,6 +55,18 @@ assert(stack.get_min() == 3);
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**How do you retrieve a stack minimum without scanning?**
+
+**Short answer:** Store the minimum-so-far beside each value; the top entry answers
+minimum in O(1), including duplicate minima. This vector-backed implementation has
+amortized O(1) push and optional results when empty; use a normal stack if minimum
+queries are unnecessary.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| API | Application Programming Interface — the contract exposed to callers. |
+| INT_MAX | Maximum representable int value — a C/C++ limits constant, not an acronym. |
+| INT_MIN | Minimum representable int value — a C/C++ limits constant, not an acronym. |
+| LIFO | Last In, First Out — process the newest stacked entry first. |

@@ -54,6 +54,15 @@ This is the specified policy, not a claim that the legacy demo implements it.
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**Does the repository's LFU example provide O(1) eviction?**
+
+**Short answer:** No: the legacy example scans O(capacity) entries on a full-cache miss
+and lacks an LRU tie-break. An optimized LFU uses frequency buckets and recency lists
+for expected O(1) operations; choose LRU when recency alone is sufficient.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| LFU | Least Frequently Used — eviction policy preferring the lowest access count. |
+| LRU | Least Recently Used — evicts the entry unused for the longest time. |

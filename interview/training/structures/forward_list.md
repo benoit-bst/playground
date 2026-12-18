@@ -59,6 +59,8 @@ int main() {
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**What does forward_list save, and what does it give up?**
+
+**Short answer:** One next pointer per node supports O(1) insertion/erasure after a
+known predecessor. It gives up backward traversal and direct indexing; choose vector for
+scans or list when backward links are needed.

@@ -62,6 +62,14 @@ int main() {
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**What trade-off buys unordered_map's fast lookup?**
+
+**Short answer:** Buckets and hashing give expected O(1) lookup/updates but O(n) worst
+cases and no sorted traversal. Rehash invalidates iterators, and operator[] inserts
+missing keys; use find for noninserting lookup or map for ordered bounds.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| LRU | Least Recently Used — evicts the entry unused for the longest time. |

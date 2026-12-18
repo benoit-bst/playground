@@ -53,6 +53,14 @@ assert(choices.get_random() == 20);
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**How can deletion and random selection both stay efficient?**
+
+**Short answer:** A dense vector gives O(1) indexed sampling; a hash map locates
+deletions, which swap in the last element and repair its index. Updates are expected
+amortized O(1), order is not preserved, and empty sampling returns optional.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| API | Application Programming Interface — the contract exposed to callers. |

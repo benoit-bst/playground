@@ -59,6 +59,14 @@ int main() {
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**Why choose set over unordered_set?**
+
+**Short answer:** Set maintains unique keys in comparator order with O(log n) lookup and
+updates, enabling bounds queries. Use unordered_set for expected O(1) membership when
+order is unnecessary, or a sorted vector for mostly static data.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| API | Application Programming Interface — the contract exposed to callers. |

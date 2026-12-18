@@ -56,6 +56,8 @@ int main() {
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**When do you need multimap instead of map?**
+
+**Short answer:** Multimap stores multiple ordered entries for equivalent keys;
+equal_range finds their range in O(log n + k) including iteration. Use map<Key,
+vector<Value>> when grouped values are a better update/access model.

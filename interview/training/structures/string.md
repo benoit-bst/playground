@@ -61,6 +61,15 @@ int main() {
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**Is string indexing the same as indexing Unicode characters?**
+
+**Short answer:** No: std::string stores contiguous char units, usually bytes, so O(1)
+indexing does not decode UTF-8 characters. It owns its storage; use string_view for
+temporary borrowing and a Unicode-aware library for character-level operations.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| API | Application Programming Interface — the contract exposed to callers. |
+| UTF-8 | Unicode Transformation Format, 8-bit — a variable-width encoding of Unicode code points. |

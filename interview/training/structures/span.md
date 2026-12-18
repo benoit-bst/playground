@@ -59,6 +59,9 @@ int main() {
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**When should a function accept span rather than vector?**
+
+**Short answer:** A span borrows a contiguous sequence from an array, vector or other
+compatible owner without copying. It provides O(1) indexing but neither owns nor extends
+storage lifetime; validate bounds and use vector when the function must own or resize
+data.

@@ -65,6 +65,16 @@ int main() {
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**Does a binary tree automatically support fast lookup?**
+
+**Short answer:** No: at most two children per node does not imply key order, so general
+traversal/search is O(n). Use a balanced search tree for ordered lookup or an
+array/vector for a complete heap-shaped layout; define ownership and exclude cycles.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| BFS | Breadth-First Search — traversal one distance/level at a time. |
+| DAG | Directed Acyclic Graph — a directed graph containing no directed cycles. |
+| DFS | Depth-First Search — traversal exploring a branch before backtracking. |

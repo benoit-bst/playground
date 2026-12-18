@@ -3,6 +3,13 @@
 An English interview curriculum: **34 data-structure/reference pages**, **12
 systems deep dives**, a structure-selection guide and an SRE question bank.
 
+## Question and glossary format
+
+Every interview question or checkpoint has a **short answer immediately below it**:
+usually 1–3 sentences, focusing on the mechanism and the key caveat. Keep it well
+under ten lines; retain deeper explanations separately when useful. When a page uses
+acronyms, end it with an **Acronyms** section defining those abbreviations.
+
 ## SRE and systems track
 
 Start with [SRE interview questions](sre_interview_questions.md) for model answers,
@@ -183,10 +190,71 @@ references and version-specific platform behavior still require human review.
 For each structure, answer:
 
 1. What invariant makes the advertised operation efficient?
+
+   **Short answer:** State the maintained property, such as a heap's parent ordering or a
+   map-to-list correspondence; use the page's specific checkpoint.
+
 2. Which operation is expensive, and is the bound worst-case, amortized or expected?
+
+   **Short answer:** Name the costly operation and the assumption: for example, vector
+   reallocation is O(n) while append is amortized O(1).
+
 3. Who owns the elements, and what invalidates references or views?
+
+   **Short answer:** Identify the owning container and its mutation rules; borrowed views
+   must not outlive or outlast valid storage.
+
 4. What happens for empty input, duplicates, missing keys and invalid indices?
+
+   **Short answer:** Follow the documented contract, distinguishing valid empty results
+   from errors and never assuming unchecked access is safe.
+
 5. When would a simpler structure be better?
+
+   **Short answer:** Prefer a vector, sorted batch or direct scan when the workload does
+   not need the extra structure's update/query guarantees.
+
 
 Then implement a small version, test it against an STL/brute-force oracle, and
 explain one real use case and one counterexample.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| AI | Artificial Intelligence — systems performing tasks such as prediction or generation. |
+| API | Application Programming Interface — the contract exposed to callers. |
+| BDP | Bandwidth-Delay Product — bandwidth multiplied by round-trip time; estimates required in-flight data. |
+| BGP | Border Gateway Protocol — exchanges reachability and routing policy between peers. |
+| CNI | Container Network Interface — a plugin interface for configuring container networking. |
+| CPU | Central Processing Unit — the processor executing instructions. |
+| CRI | Container Runtime Interface — kubelet's interface to a container runtime. |
+| CSI | Container Storage Interface — a standard interface for container storage integration. |
+| CUDA | Compute Unified Device Architecture — NVIDIA's GPU programming platform. |
+| DNS | Domain Name System — resolves names and other records through a distributed namespace. |
+| ECMP | Equal-Cost Multi-Path — forwarding over multiple eligible equal-cost paths. |
+| FIFO | First In, First Out — process the oldest queued entry first. |
+| GCC | GNU Compiler Collection — the compiler suite that provides GNU g++. |
+| GNU | GNU's Not Unix — the recursive name of a free-software project. |
+| GPU | Graphics Processing Unit — a processor suited to highly parallel computation. |
+| KV | Key/Value — in LLM attention, the cached key and value tensors. |
+| LFU | Least Frequently Used — eviction policy preferring the lowest access count. |
+| LIFO | Last In, First Out — process the newest stacked entry first. |
+| LLM | Large Language Model — a model trained to process and generate language/token sequences. |
+| LRU | Least Recently Used — evicts the entry unused for the longest time. |
+| NCCL | NVIDIA Collective Communications Library — GPU collective-communication primitives. |
+| NIC | Network Interface Card — the network adapter. |
+| NUMA | Non-Uniform Memory Access — memory latency/bandwidth depends on processor-to-memory locality. |
+| NVIDIA | A GPU vendor and brand name, not a standard acronym to expand. |
+| OOM | Out Of Memory — memory allocation cannot be satisfied under the applicable constraints. |
+| RDMA | Remote Direct Memory Access — registered-memory communication using an RDMA-capable device/transport. |
+| RSS | Resident Set Size for memory accounting; Receive Side Scaling for NIC packet distribution. |
+| RoCE | RDMA over Converged Ethernet — RDMA transport over an Ethernet network. |
+| SLI | Service Level Indicator — a measured service-quality signal. |
+| SLO | Service Level Objective — a target for an SLI over a defined window. |
+| SRE | Site Reliability Engineering — engineering service reliability and sustainable operations. |
+| STL | Standard Template Library — commonly used shorthand for C++ standard containers, algorithms and iterators. |
+| TCP | Transmission Control Protocol — a reliable, ordered byte-stream transport. |
+| VSZ | Virtual Size — the size of a process's virtual address space. |
+| cgroup | Control Group — Linux resource accounting and control for groups of tasks. |
+| eBPF | Extended Berkeley Packet Filter — verified programs used for Linux tracing, networking and other hooks. |

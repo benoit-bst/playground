@@ -169,13 +169,53 @@ operationally free observation.
 ## 8. Questions to practice
 
 1. A container is CPU-throttled but its worker is only 30% busy. Why?
+
+   **Short answer:** A container or ancestor cgroup can exhaust its CPU quota while the
+   node still has idle CPUs. Inspect effective quota, throttling counters and CPU
+   eligibility rather than node-wide averages.
+
 2. VSZ grows by 20 GiB while RSS barely changes. Is that a leak?
+
+   **Short answer:** Not necessarily: reserved address ranges or untouched/file mappings
+   increase virtual size without equivalent resident memory. Check mappings,
+   resident/private growth and workload behavior before declaring a leak.
+
 3. RSS stays high after freeing objects. What could explain it?
+
+   **Short answer:** The allocator may retain arenas, fragmentation may prevent release, or
+   other anonymous/file-backed mappings may remain resident. Compare allocator/heap data
+   with mappings and PSS, not just application object counts.
+
 4. What evidence separates a cgroup OOM from node-pressure eviction?
+
+   **Short answer:** Correlate cgroup memory.events and kernel/runtime OOM records with Pod
+   termination details. Kubelet eviction events and node conditions identify a different
+   pressure-management mechanism; exit code 137 alone proves neither.
+
 5. How would a mutex spin loop differ from a sleeping lock in a CPU profile?
+
+   **Short answer:** Spinning consumes CPU and appears in on-CPU stacks; a blocked thread
+   largely disappears from those samples. Use off-CPU stacks and lock wait/hold
+   measurements to find sleeping contention.
+
 6. What do namespaces isolate, and what do cgroups limit?
+
+   **Short answer:** Namespaces separate views such as process IDs, mounts and networks.
+   Cgroups account for and control resources such as CPU, memory and I/O; neither alone is
+   a complete security boundary.
+
 7. When would you use eBPF rather than logs or a sampling profiler?
+
+   **Short answer:** Use bounded eBPF tracing when a specific kernel/application event,
+   timing boundary or cross-layer correlation is missing. Prefer existing logs or sampling
+   for simpler questions, and account for privileges, data exposure and overhead.
+
 8. How do you prove a change improved useful throughput, not just utilization?
+
+   **Short answer:** Compare completed correct work and tail latency under the same
+   workload, resource budget and SLO. Lower CPU is not an improvement if queues, errors or
+   completion time increase.
+
 
 ## References
 
@@ -184,3 +224,39 @@ operationally free observation.
 - [Pressure Stall Information](https://docs.kernel.org/accounting/psi.html)
 - [Linux memory concepts](https://docs.kernel.org/admin-guide/mm/concepts.html)
 - [eBPF documentation](https://docs.kernel.org/bpf/)
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| BGP | Border Gateway Protocol — exchanges reachability and routing policy between peers. |
+| BPF | Berkeley Packet Filter — the original packet-filtering framework and the name retained by modern Linux BPF tooling. |
+| BTF | BPF Type Format — type metadata used by Linux tooling and portable BPF programs. |
+| CFS | Completely Fair Scheduler — the older Linux fair-scheduling design. |
+| CNI | Container Network Interface — a plugin interface for configuring container networking. |
+| CO-RE | Compile Once, Run Everywhere — BPF portability using target-kernel type information. |
+| CPU | Central Processing Unit — the processor executing instructions. |
+| EEVDF | Earliest Eligible Virtual Deadline First — modern Linux fair-scheduling selection logic. |
+| FIFO | First In, First Out — process the oldest queued entry first. |
+| GiB | Gibibyte — 2^30 bytes; a binary unit. |
+| I/O | Input/Output — transfers between a processor/application and devices or external systems. |
+| IPC | Inter-Process Communication — communication mechanisms between processes. |
+| NIC | Network Interface Card — the network adapter. |
+| NUMA | Non-Uniform Memory Access — memory latency/bandwidth depends on processor-to-memory locality. |
+| OOM | Out Of Memory — memory allocation cannot be satisfied under the applicable constraints. |
+| PID | Process Identifier — identifies a process in a PID namespace. |
+| PSS | Proportional Set Size — resident memory with shared pages proportionally attributed. |
+| RAM | Random-Access Memory — main memory used by running workloads. |
+| RR | Round Robin in Linux CPU scheduling; Route Reflector in BGP — the meaning depends on context. |
+| RSS | Resident Set Size for memory accounting; Receive Side Scaling for NIC packet distribution. |
+| SIGKILL | Kill signal — an uncatchable process-termination signal; its source is not necessarily an OOM killer. |
+| SLI | Service Level Indicator — a measured service-quality signal. |
+| SLO | Service Level Objective — a target for an SLI over a defined window. |
+| SMT | Simultaneous Multithreading — multiple logical CPUs sharing one physical core's resources. |
+| SRE | Site Reliability Engineering — engineering service reliability and sustainable operations. |
+| UTS | UNIX Time-Sharing System — Linux namespace type isolating hostname/domain-name identifiers. |
+| VIRT | Virtual memory size — a tool label for a process's mapped/reserved address space. |
+| VSZ | Virtual Size — the size of a process's virtual address space. |
+| XDP | eXpress Data Path — an early Linux network packet-processing hook. |
+| cgroup | Control Group — Linux resource accounting and control for groups of tasks. |
+| eBPF | Extended Berkeley Packet Filter — verified programs used for Linux tracing, networking and other hooks. |

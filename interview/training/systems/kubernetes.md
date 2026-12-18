@@ -161,16 +161,34 @@ restore. A bad fleet-wide configuration can defeat otherwise independent cluster
 
 ## 10. Interview scenarios
 
-1. The scheduler binds a Guaranteed pod, but kubelet rejects topology admission.
-   Explain aggregate capacity vs intra-node feasibility.
-2. DNS works, but one Service times out only from one worker. Trace the packet
-   path and compare endpoints, policy, routes, conntrack and MTU.
-3. A volume works on one zone but blocks replacement elsewhere. Explain binding,
-   topology and recovery options.
-4. API latency spikes while existing traffic is healthy. Separate control-plane
-   symptoms from workload-serving availability.
-5. A rollout never completes. Identify whether the blocker is scheduling, image
-   startup, readiness, capacity, disruption policy or application behavior.
+1. Why can kubelet reject topology admission after the scheduler binds a Guaranteed pod?
+
+   **Short answer:** Aggregate node resources may fit while no allowed NUMA placement
+   satisfies CPU, memory and device requirements. Check effective topology policy and
+   per-domain availability; Guaranteed QoS alone does not ensure admission.
+
+2. Why does one Service time out only from one worker, even though DNS works?
+
+   **Short answer:** DNS proves name resolution, not packet delivery. Compare that worker's
+   routes, service forwarding, endpoints, policy, conntrack and MTU with a healthy peer.
+
+3. Why can a volume block replacement in another zone?
+
+   **Short answer:** The volume's topology or access/attachment constraints may prevent
+   mounting on that node. Check binding, node affinity and attach/mount events; recover
+   using supported placement or data migration, not forced attachment.
+
+4. Why can API latency spike while existing applications still serve traffic?
+
+   **Short answer:** The control plane manages state, while already configured workloads
+   can keep serving on their existing dataplane. Check API clients, admission, queues and
+   etcd separately from application availability.
+
+5. How do you diagnose a rollout that never completes?
+
+   **Short answer:** Inspect Deployment/ReplicaSet/Pod status and events, then follow the
+   first blocked stage: scheduling, pulling, startup or readiness. Check capacity and
+   rollout limits before changing probes or restarting components.
 
 ## References
 
@@ -180,3 +198,30 @@ restore. A bad fleet-wide configuration can defeat otherwise independent cluster
 - [Persistent volumes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/)
 - [Debug running pods](https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/)
 - [Node-pressure eviction](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| API | Application Programming Interface — the contract exposed to callers. |
+| BGP | Border Gateway Protocol — exchanges reachability and routing policy between peers. |
+| CNI | Container Network Interface — a plugin interface for configuring container networking. |
+| CPU | Central Processing Unit — the processor executing instructions. |
+| CRD | Custom Resource Definition — adds a resource type to the Kubernetes API. |
+| CRI | Container Runtime Interface — kubelet's interface to a container runtime. |
+| CRI-O | A container runtime implementing the Kubernetes Container Runtime Interface; the name is not a separate protocol acronym. |
+| CSI | Container Storage Interface — a standard interface for container storage integration. |
+| DNS | Domain Name System — resolves names and other records through a distributed namespace. |
+| HA | High Availability — keeping service usable despite specified failures. |
+| IP | Internet Protocol — addressing and routing packets across networks. |
+| IPAM | IP Address Management — allocation and tracking of network addresses. |
+| IPVS | IP Virtual Server — Linux layer-four load-balancing functionality. |
+| MTU | Maximum Transmission Unit — the largest packet size supported on a link/path without the relevant fragmentation. |
+| NUMA | Non-Uniform Memory Access — memory latency/bandwidth depends on processor-to-memory locality. |
+| OOM | Out Of Memory — memory allocation cannot be satisfied under the applicable constraints. |
+| PV | Persistent Volume — a Kubernetes storage resource. |
+| PVC | Persistent Volume Claim — a Kubernetes request for persistent storage. |
+| QoS | Quality of Service — resource/service classification; in Kubernetes, includes Pod resource classes. |
+| VIP | Virtual IP — an address representing a service or movable endpoint rather than one fixed interface. |
+| cgroup | Control Group — Linux resource accounting and control for groups of tasks. |
+| eBPF | Extended Berkeley Packet Filter — verified programs used for Linux tracing, networking and other hooks. |

@@ -59,6 +59,8 @@ int main() {
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**Does unordered_set guarantee constant-time lookup?**
+
+**Short answer:** No: hashing gives expected O(1) lookup, but collisions can make it
+O(n). Rehash invalidates iterators; use set for ordered O(log n) guarantees or bitset
+for a small fixed integer universe.

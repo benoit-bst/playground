@@ -143,10 +143,30 @@ correct answer without business and correctness requirements.
 ## 10. Interview prompts
 
 - Design a highly available configuration service with historical reads.
+
+  **Short answer:** Use stateless frontends over a quorum-backed, versioned store, with
+  bounded caches and explicit stale-read rules. Size history retention, protect writes
+  with authorization, and test quorum loss and restore.
 - Design a job queue that survives worker crashes and prevents duplicate effects.
+
+  **Short answer:** Persist jobs, lease work and redeliver after lease expiry; assume
+  delivery can repeat. Make effects idempotent through durable deduplication or an atomic
+  transaction, and bound retries with a dead-letter policy.
 - Design a Kubernetes platform serving multiple trust domains.
+
+  **Short answer:** Use separate clusters when tenant trust or compliance requires strong
+  isolation; apply least privilege, policy and quotas within each boundary. Stage fleet
+  changes so one bad deployment cannot disable every cluster.
 - Design a multi-region API and show the behavior during a network partition.
+
+  **Short answer:** Choose write ownership and replication from consistency, latency and
+  RTO/RPO needs. During partition, explain which side may write, how stale owners are
+  fenced and what happens to clients and unreplicated data.
 - Design a GPU batch platform with fair sharing, gang scheduling and checkpoints.
+
+  **Short answer:** Use a quota-aware fair queue, topology-aware gang admission and
+  durable checkpoints so partially admitted jobs do not waste GPUs. Define
+  preemption/restart rules, reserve recovery capacity and measure completed useful work.
 
 For every answer, name one bottleneck, one correlated failure, one dangerous
 operator action and one test that could falsify your reliability claim.
@@ -157,3 +177,22 @@ operator action and one test that could falsify your reliability claim.
 - [Google SRE workbook](https://sre.google/workbook/table-of-contents/)
 - [Google SRE — addressing cascading failures](https://sre.google/sre-book/addressing-cascading-failures/)
 - [AWS Builders' Library — timeouts, retries and backoff](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| API | Application Programming Interface — the contract exposed to callers. |
+| AWS | Amazon Web Services — a cloud infrastructure provider. |
+| DNS | Domain Name System — resolves names and other records through a distributed namespace. |
+| GB | Gigabyte — 10^9 bytes; a decimal unit. |
+| GPU | Graphics Processing Unit — a processor suited to highly parallel computation. |
+| LB | Load Balancer — distributes incoming traffic across backends. |
+| MB | Megabyte — 10^6 bytes; a decimal unit. |
+| RPO | Recovery Point Objective — acceptable data-loss interval. |
+| RTO | Recovery Time Objective in disaster recovery; Retransmission Timeout in TCP. |
+| SLI | Service Level Indicator — a measured service-quality signal. |
+| SLO | Service Level Objective — a target for an SLI over a defined window. |
+| SRE | Site Reliability Engineering — engineering service reliability and sustainable operations. |
+| TCP | Transmission Control Protocol — a reliable, ordered byte-stream transport. |
+| p99 | 99th percentile — the value at or below which approximately 99% of observations fall. |

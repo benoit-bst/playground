@@ -62,6 +62,14 @@ int main() {
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**Why is vector a good default, and when is it a poor fit?**
+
+**Short answer:** Contiguous storage gives O(1) indexing and amortized O(1) append, but
+middle edits are O(n). Reallocation invalidates references and views; choose deque for
+both-end growth or list for frequent edits at known nodes.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| DP | Dynamic Programming — reuse solutions to overlapping subproblems. |

@@ -54,6 +54,14 @@ assert(sums.range_sum(2, 2) == 0);
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**Why use a segment tree rather than a prefix-sum array?**
+
+**Short answer:** Stored interval sums let both point assignment and range-sum queries
+run in O(log n), whereas a prefix array needs O(n) repair after an update. This API uses
+half-open ranges; a Fenwick tree is smaller for simple additive updates and prefix sums.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| API | Application Programming Interface — the contract exposed to callers. |

@@ -64,6 +64,15 @@ int main() {
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**Why does BST lookup sometimes become O(n)?**
+
+**Short answer:** Lookup follows the key-order invariant along height h, giving O(h)
+cost; sorted insertion can turn an unbalanced tree into a chain. Use a balanced tree
+such as std::map for O(log n) guarantees and define how duplicate keys are handled.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| AVL | Adelson-Velsky and Landis — a height-balanced binary-search-tree family. |
+| BST | Binary Search Tree — a key-ordered binary tree. |

@@ -54,6 +54,14 @@ assert(sums.range_sum(1, 4) == 14);
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**Why can a Fenwick tree answer sums without scanning the interval?**
+
+**Short answer:** Each indexed entry covers a low-bit-sized block, so prefix sums and
+point additions touch O(log n) blocks. Range sums subtract two prefixes; use a prefix
+array for immutable data or a segment tree for more general aggregates.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| API | Application Programming Interface — the contract exposed to callers. |

@@ -13,10 +13,26 @@ the remote operation failed, succeeded with a lost response, or is still running
 Clarify requirements before naming a database:
 
 - Which data/invariants must remain correct?
+
+  **Answer guide:** Name business rules such as no duplicate charge or no conflicting
+  configuration version; choose consistency per operation, not by database slogan.
 - Which failures must be tolerated: process, machine, rack, region or partition?
+
+  **Answer guide:** State the required failure scope and duration, then place replicas and
+  recovery dependencies across genuinely independent domains.
 - Which operations may wait or fail during a partition?
+
+  **Answer guide:** Protect mandatory invariants by blocking/rejecting operations lacking
+  authority or quorum; allow stale/conflicting behavior only under an explicit contract.
 - What are the acceptable latency, availability and recovery/data-loss targets?
+
+  **Answer guide:** Obtain measurable business targets and trade-offs before selecting
+  replication; no universal numeric target is correct without workload requirements.
 - Are clocks trustworthy enough for the proposed use?
+
+  **Answer guide:** Use monotonic clocks for local elapsed time and explicit
+  synchronization/skew assumptions for distributed timing; prefer protocol epochs/fencing
+  over naive wall-clock ownership.
 
 ## 2. Replication is not consensus
 
@@ -134,12 +150,47 @@ failback, stale-client behavior, credential dependencies and backup restoration.
 ## 9. Questions to practice
 
 1. Why can a timed-out write still be committed?
+
+   **Short answer:** A timeout means the caller stopped waiting, not that the server
+   aborted. Query operation status or retry with a durable idempotency key rather than
+   assuming failure.
+
 2. Can a minority of an etcd cluster accept safe writes?
+
+   **Short answer:** Not in a healthy Raft quorum configuration: committing new writes
+   requires a majority of voting members. Losing that majority trades write availability
+   for consistency.
+
 3. What is the difference between replication and an independently restorable backup?
+
+   **Short answer:** Replication copies live state and may propagate corruption or
+   deletion. A tested, retained backup provides an independently recoverable historical
+   state.
+
 4. How do you prevent a stale leader from corrupting state?
+
+   **Short answer:** Use increasing fencing tokens that the storage system validates on
+   every protected write. A lease alone is insufficient if an expired owner can still issue
+   accepted writes.
+
 5. What does eventual convergence require beyond waiting?
+
+   **Short answer:** Updates must eventually reach replicas, and conflicts need a
+   deterministic reconciliation rule. Permanent partitions, lost updates or incompatible
+   conflict handling can prevent convergence.
+
 6. Where is an idempotency guarantee stored, and what happens when that store fails?
+
+   **Short answer:** Persist the operation key and outcome atomically with the effect, or
+   use an equivalent transactional boundary. If that state is unavailable, fail safely or
+   explicitly weaken the guarantee rather than silently duplicating effects.
+
 7. How do you distinguish queueing from service time and avoid retry storms?
+
+   **Short answer:** Measure enqueue/start/finish boundaries and compare arrival rate with
+   completion capacity. Bound queues, enforce deadlines and retry budgets, add jitter, and
+   shed excess load.
+
 
 ## References
 
@@ -147,3 +198,14 @@ failback, stale-client behavior, credential dependencies and backup restoration.
 - [etcd guarantees](https://etcd.io/docs/v3.5/learning/api_guarantees/)
 - [Distributed Systems for Fun and Profit](https://book.mixu.net/distsys/)
 - [Google SRE book — handling overload](https://sre.google/sre-book/handling-overload/)
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| API | Application Programming Interface — the contract exposed to callers. |
+| CAP | Consistency, Availability, Partition tolerance — a theorem about guarantees during network partitions. |
+| RPO | Recovery Point Objective — acceptable data-loss interval. |
+| RTO | Recovery Time Objective in disaster recovery; Retransmission Timeout in TCP. |
+| SRE | Site Reliability Engineering — engineering service reliability and sustainable operations. |
+| TCP | Transmission Control Protocol — a reliable, ordered byte-stream transport. |

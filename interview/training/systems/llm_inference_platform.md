@@ -7,12 +7,33 @@
 “Serve an LLM at scale” is incomplete. Ask:
 
 - Interactive chat, completion, embeddings, ranking or offline generation?
+
+  **Answer guide:** Select the actual product class: interactive traffic prioritizes
+  response latency, while offline jobs can trade waiting for throughput.
 - One model or many versions/adapters? Dense or mixture-of-experts?
+
+  **Answer guide:** Inventory the supported models and versions explicitly; they change
+  memory residency, routing, parallelism and rollout capacity.
 - Prompt/output-length distributions, concurrent requests and peak arrival rate?
+
+  **Answer guide:** Measure distributions and bursts rather than sizing from mean request
+  counts; token lengths determine compute and KV-cache demand.
 - Context limits, modalities, tool calls and structured-output constraints?
+
+  **Answer guide:** Define supported limits and execution paths in the API contract;
+  account for their memory, validation and external-dependency costs.
 - Required streaming, cancellation, tenant fairness and data residency?
+
+  **Answer guide:** Specify client-visible behavior and isolation rules, then enforce them
+  in admission, scheduling, routing and state cleanup.
 - Accuracy/quality constraints and acceptable quantization/speculative-decoding choices?
+
+  **Answer guide:** Benchmark candidate optimizations against required model quality and
+  supported decoding semantics; speed alone is not acceptance.
 - Availability, TTFT, per-token latency, total latency and cost objectives?
+
+  **Answer guide:** Negotiate separate workload-specific targets and measure SLO-compliant
+  goodput and unit cost; do not invent universal thresholds.
 
 State which workload the design optimizes. A batch throughput service and an
 interactive assistant may need different queues, policies and hardware pools.
@@ -258,10 +279,37 @@ successful optimization.
 6. Cover streaming retries, draining, cold starts and recovery.
 7. Finish with telemetry, security, rollout and cost trade-offs.
 
-**Follow-ups:** Why not batch everything? Why not scale on utilization alone?
-When would prefill/decode disaggregation help, and what KV-transfer/network cost
-would it introduce? How do you protect short interactive requests from long
-prompts? What happens after the client disconnects?
+### Follow-ups
+
+**Why not batch everything?**
+
+**Short answer:** Waiting to form larger batches can violate latency targets and let
+long requests delay short ones. Bound batch waiting, tokens and concurrency against
+measured time-to-first-token and inter-token latency.
+
+**Why not scale on utilization alone?**
+
+**Short answer:** Busy GPUs can coexist with growing queues, memory pressure or poor
+user latency. Scale using admitted demand, queue age and SLO-compliant goodput,
+accounting for startup time and capacity limits.
+
+**When would prefill/decode disaggregation help?**
+
+**Short answer:** It can help when their compute/memory profiles justify separate
+resource pools and scheduling. Include KV-cache transfer volume, network
+latency/bandwidth, synchronization and failure complexity in the benefit calculation.
+
+**How do you protect short interactive requests from long prompts?**
+
+**Short answer:** Separate service classes, bound prompt/token budgets and use fair
+admission plus chunked prefill where supported. Verify that priority and batching
+policies preserve interactive latency without starving other work.
+
+**What happens after the client disconnects?**
+
+**Short answer:** Propagate cancellation, stop queued/running work when safe and release
+KV-cache and request state. Resume or replay only under a defined protocol; a partial
+stream is not automatically safe to retry.
 
 ## References
 
@@ -273,3 +321,27 @@ prompts? What happens after the client disconnects?
 
 These technologies are examples, not mandatory product choices. Validate feature
 support, licensing, model compatibility and measurements for the chosen versions.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| API | Application Programming Interface — the contract exposed to callers. |
+| CPU | Central Processing Unit — the processor executing instructions. |
+| CUDA | Compute Unified Device Architecture — NVIDIA's GPU programming platform. |
+| GB | Gigabyte — 10^9 bytes; a decimal unit. |
+| GPU | Graphics Processing Unit — a processor suited to highly parallel computation. |
+| GiB | Gibibyte — 2^30 bytes; a binary unit. |
+| HTTP | Hypertext Transfer Protocol — an application-layer request/response protocol. |
+| KV | Key/Value — in LLM attention, the cached key and value tensors. |
+| LLM | Large Language Model — a model trained to process and generate language/token sequences. |
+| NCCL | NVIDIA Collective Communications Library — GPU collective-communication primitives. |
+| NIC | Network Interface Card — the network adapter. |
+| NUMA | Non-Uniform Memory Access — memory latency/bandwidth depends on processor-to-memory locality. |
+| NVIDIA | A GPU vendor and brand name, not a standard acronym to expand. |
+| NVLink | NVIDIA's high-bandwidth device interconnect; a product name rather than a standard acronym. |
+| OOM | Out Of Memory — memory allocation cannot be satisfied under the applicable constraints. |
+| PCIe | Peripheral Component Interconnect Express — a high-speed device interconnect. |
+| SLI | Service Level Indicator — a measured service-quality signal. |
+| SLO | Service Level Objective — a target for an SLI over a defined window. |
+| TTFT | Time To First Token — delay from request arrival to the first generated token at a defined boundary. |

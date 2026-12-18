@@ -7,11 +7,35 @@
 Before coding, ask:
 
 1. What do I store: values, unique keys, key/value pairs, or relationships?
+
+   **Short answer:** Start with a sequence for values, a set for membership, a map for
+   associations and a graph/tree for relationships.
+
 2. Which operations repeat: indexing, lookup, insertion, ordered traversal, or min/max?
+
+   **Short answer:** Optimize the dominant operations: vector for indexing, hashing for
+   exact lookup, an ordered tree for bounds, and a heap for repeated extremes.
+
 3. Where do updates occur: the ends, arbitrary positions, or known nodes?
+
+   **Short answer:** Use vector for append, deque for both ends, and consider list only
+   when edits already know their node positions.
+
 4. Do order, duplicates, stable references, or bounded memory matter?
+
+   **Short answer:** Treat these as API requirements: choose ordered/duplicate-preserving
+   families, stable-node containers or fixed-capacity storage as needed.
+
 5. Who owns the data? Can the function borrow it safely?
+
+   **Short answer:** Keep an owning container when storage must survive independently;
+   borrow with span/string_view only while the owner and storage remain valid.
+
 6. What are the input size and required worst-case guarantees?
+
+   **Short answer:** Estimate memory and operation counts at the maximum input size, then
+   reject algorithms or expected-only bounds that violate the requirement.
+
 
 **Default:** start with `vector` for an owning sequence. Change it when a required
 operation or guarantee gives a concrete reason. Contiguous memory often beats
@@ -128,3 +152,16 @@ pointer-heavy structures despite similar big-O bounds.
 - [ ] Required ordering and worst-case/expected guarantees match the chosen structure.
 - [ ] Integer overflow and memory limits have been considered.
 - [ ] Concurrent access is not assumed safe merely because operations are individually simple.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| API | Application Programming Interface — the contract exposed to callers. |
+| BFS | Breadth-First Search — traversal one distance/level at a time. |
+| BST | Binary Search Tree — a key-ordered binary tree. |
+| DFS | Depth-First Search — traversal exploring a branch before backtracking. |
+| FIFO | First In, First Out — process the oldest queued entry first. |
+| LFU | Least Frequently Used — eviction policy preferring the lowest access count. |
+| LIFO | Last In, First Out — process the newest stacked entry first. |
+| LRU | Least Recently Used — evicts the entry unused for the longest time. |

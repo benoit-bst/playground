@@ -253,12 +253,47 @@ flushing routes/conntrack or changing policy to “see if it helps.”
 ## 12. Interview questions
 
 1. Why can a BGP session be Established while a service remains unreachable?
+
+   **Short answer:** Established confirms a control-plane session, not a working data path.
+   Check accepted routes, reachable next hops, installed forwarding entries, return routes,
+   policy and the serving endpoint.
+
 2. How do you connect racks with eBGP and preserve multiple paths?
+
+   **Short answer:** Peer leaves with spines using a consistent ASN/policy design and
+   enable supported equal-cost BGP multipath. Verify next-hop reachability and forwarding
+   installation; redundant sessions alone do not ensure multiple usable paths.
+
 3. What differs between pod-CIDR routing and service VIP advertisement?
+
+   **Short answer:** Pod routes direct traffic to workload address ranges; service
+   advertisements attract traffic for a virtual service address. Service forwarding and
+   endpoint selection still depend on the actual Kubernetes dataplane.
+
 4. Why does ECMP not guarantee equal requests per worker?
+
+   **Short answer:** ECMP usually hashes flows, not individual requests. Unequal flow
+   sizes, persistent connections and HTTP multiplexing can concentrate traffic despite an
+   equal number of paths.
+
 5. What can go wrong with graceful restart during a real node failure?
+
+   **Short answer:** Peers may retain stale routes while the failed node cannot forward,
+   prolonging a blackhole. Use it only with validated restart behavior, bounded timers and
+   appropriate failure detection.
+
 6. How do prefix filtering and staged rollout limit a route leak's blast radius?
+
+   **Short answer:** Filters restrict which prefixes and attributes may cross each session.
+   Canary peers/racks, route-diff checks and rollback limits prevent a bad policy from
+   spreading everywhere at once.
+
 7. What changes if the CNI uses VXLAN rather than native routed pods?
+
+   **Short answer:** The underlay may route only node addresses while the overlay carries
+   pod traffic. Check tunnel endpoints, encapsulation overhead and MTU, plus any separate
+   service-route advertisements.
+
 
 A strong answer names the advertisement owner, allowed prefixes, next-hop and
 return path, failure detection, route scale and the actual packet-forwarding layer.
@@ -271,3 +306,47 @@ return path, failure detection, route scale and the actual packet-forwarding lay
 - [MetalLB BGP mode](https://metallb.io/concepts/bgp/)
 - [Cilium BGP control plane](https://docs.cilium.io/en/stable/network/bgp-control-plane/)
 - [Calico BGP networking](https://docs.tigera.io/calico/latest/networking/configuring/bgp)
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| ACL | Access Control List — rules permitting or denying access. |
+| AS | Autonomous System — a routing domain operated under one routing policy. |
+| ASIC | Application-Specific Integrated Circuit — hardware specialized for a particular task. |
+| ASN | Autonomous System Number — identifies a routing domain in BGP. |
+| AS_PATH | Autonomous System Path — BGP attribute listing the autonomous systems a route traverses. |
+| BFD | Bidirectional Forwarding Detection — rapid detection of forwarding-path failures. |
+| BGP | Border Gateway Protocol — exchanges reachability and routing policy between peers. |
+| BGP-4 | Border Gateway Protocol version 4 — the current core BGP protocol version. |
+| CIDR | Classless Inter-Domain Routing — prefix-length notation and aggregation for IP networks. |
+| CNI | Container Network Interface — a plugin interface for configuring container networking. |
+| DNS | Domain Name System — resolves names and other records through a distributed namespace. |
+| ECMP | Equal-Cost Multi-Path — forwarding over multiple eligible equal-cost paths. |
+| EVPN | Ethernet VPN — a BGP-based control plane for virtual Ethernet/IP reachability. |
+| FIB | Forwarding Information Base — entries actually used for packet-forwarding decisions. |
+| FRR | FRRouting — an open-source routing-protocol software suite. |
+| HTTP | Hypertext Transfer Protocol — an application-layer request/response protocol. |
+| IGP | Interior Gateway Protocol — routing within an autonomous system. |
+| IP | Internet Protocol — addressing and routing packets across networks. |
+| IPv4 | Internet Protocol version 4 — the IP version with 32-bit addresses. |
+| IPv6 | Internet Protocol version 6 — the IP version with 128-bit addresses. |
+| LAN | Local Area Network — a network spanning a limited local area. |
+| LOCAL_PREF | Local Preference — a BGP attribute influencing preferred outbound routes within an autonomous system. |
+| MAC | Media Access Control — link-layer addressing and access functions. |
+| MD5 | Message-Digest Algorithm 5 — a legacy digest, not a secure modern authentication primitive. |
+| MED | Multi-Exit Discriminator — a BGP attribute suggesting a preferred entry path to a neighbor. |
+| MTU | Maximum Transmission Unit — the largest packet size supported on a link/path without the relevant fragmentation. |
+| NAT | Network Address Translation — rewrites network addresses and often transport ports. |
+| NEXT_HOP | Next Hop — a BGP route attribute identifying where traffic should be forwarded. |
+| PMTUD | Path MTU Discovery — determines a usable packet size along a network path. |
+| RFC | Request for Comments — a numbered publication series including Internet standards. |
+| RIB | Routing Information Base — routing information held by a routing process. |
+| RPKI | Resource Public Key Infrastructure — supports verification of Internet routing-resource authorization. |
+| TCP | Transmission Control Protocol — a reliable, ordered byte-stream transport. |
+| TCP-AO | TCP Authentication Option — authenticates TCP segments with stronger key-management support than legacy TCP MD5. |
+| TTL | Time To Live — a cache lifetime in DNS or a hop-limit field in IPv4, depending on context. |
+| VIP | Virtual IP — an address representing a service or movable endpoint rather than one fixed interface. |
+| VXLAN | Virtual Extensible LAN — an overlay encapsulation carrying layer-two frames over an IP network. |
+| eBGP | External BGP — peering between different autonomous systems. |
+| iBGP | Internal BGP — peering within one autonomous system. |

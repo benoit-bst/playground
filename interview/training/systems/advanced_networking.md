@@ -212,3 +212,49 @@ the collective before blaming the network. Correlate ranks and the first event.
 - [NCCL documentation](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/)
 - [NVIDIA GPUDirect RDMA](https://docs.nvidia.com/cuda/gpudirect-rdma/)
 - [TCP — RFC 9293](https://www.rfc-editor.org/rfc/rfc9293)
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| API | Application Programming Interface — the contract exposed to callers. |
+| CNI | Container Network Interface — a plugin interface for configuring container networking. |
+| CPU | Central Processing Unit — the processor executing instructions. |
+| CQ | Completion Queue — records completion events for RDMA work requests. |
+| DCQCN | Data Center Quantized Congestion Notification — a congestion-control approach used with RoCE. |
+| ECN | Explicit Congestion Notification — congestion signaling using packet markings. |
+| GID | Global Identifier — an InfiniBand/RDMA addressing identifier. |
+| GPU | Graphics Processing Unit — a processor suited to highly parallel computation. |
+| GPUDirect | NVIDIA technologies enabling direct GPU/device data paths; a product-family name, not a separate acronym. |
+| HPC | High-Performance Computing — compute-intensive parallel/scientific workloads. |
+| I/O | Input/Output — transfers between a processor/application and devices or external systems. |
+| IP | Internet Protocol — addressing and routing packets across networks. |
+| IPoIB | IP over InfiniBand — carries IP traffic on an InfiniBand fabric. |
+| LID | Local Identifier — an InfiniBand subnet-local address. |
+| MR | Memory Region — registered memory usable by an RDMA device. |
+| MTU | Maximum Transmission Unit — the largest packet size supported on a link/path without the relevant fragmentation. |
+| NCCL | NVIDIA Collective Communications Library — GPU collective-communication primitives. |
+| NIC | Network Interface Card — the network adapter. |
+| NUMA | Non-Uniform Memory Access — memory latency/bandwidth depends on processor-to-memory locality. |
+| NVIDIA | A GPU vendor and brand name, not a standard acronym to expand. |
+| NVLink | NVIDIA's high-bandwidth device interconnect; a product name rather than a standard acronym. |
+| OS | Operating System — manages hardware resources and execution. |
+| PCIe | Peripheral Component Interconnect Express — a high-speed device interconnect. |
+| PFC | Priority Flow Control — link-level pause behavior for selected traffic priorities. |
+| QP | Queue Pair — paired RDMA send/receive queues and associated transport state. |
+| RDMA | Remote Direct Memory Access — registered-memory communication using an RDMA-capable device/transport. |
+| RFC | Request for Comments — a numbered publication series including Internet standards. |
+| RPS | Requests Per Second — request arrival or completion rate at a specified boundary. |
+| RSS | Resident Set Size for memory accounting; Receive Side Scaling for NIC packet distribution. |
+| RoCE | RDMA over Converged Ethernet — RDMA transport over an Ethernet network. |
+| SL | Service Level — an InfiniBand traffic-classification field. |
+| SR-IOV | Single Root I/O Virtualization — exposes virtual PCIe device functions to isolated consumers. |
+| SYN | Synchronize — TCP flag used to establish sequence-number state during connection setup. |
+| TCP | Transmission Control Protocol — a reliable, ordered byte-stream transport. |
+| TCP_NODELAY | TCP socket option disabling Nagle's algorithm; an option name, not a separate acronym. |
+| TIME_WAIT | TCP state retaining recently closed connection identity to handle delayed segments; not an acronym. |
+| TLS | Transport Layer Security — authenticated and encrypted transport sessions. |
+| UDP | User Datagram Protocol — a datagram transport without TCP's built-in reliable ordered stream. |
+| VL | Virtual Lane — an InfiniBand logical link-level traffic channel. |
+| XPS | Transmit Packet Steering — selects CPU-to-transmit-queue mappings on Linux. |
+| iWARP | Internet Wide-Area RDMA Protocol — RDMA protocols built over TCP. |

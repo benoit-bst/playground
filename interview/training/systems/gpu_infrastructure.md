@@ -180,3 +180,32 @@ both cost and reliability worse.
 - [CUDA programming guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/)
 - [NCCL documentation](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/)
 - [GPUDirect RDMA](https://docs.nvidia.com/cuda/gpudirect-rdma/)
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| ABI | Application Binary Interface — compiled-code calling, layout and linking conventions. |
+| CPU | Central Processing Unit — the processor executing instructions. |
+| CUDA | Compute Unified Device Architecture — NVIDIA's GPU programming platform. |
+| DCGM | Data Center GPU Manager — NVIDIA tooling for GPU health and telemetry. |
+| DMA | Direct Memory Access — device memory transfers without CPU copying each byte. |
+| DMA-BUF | DMA buffer sharing — a Linux mechanism for sharing buffers between devices/subsystems. |
+| ECC | Error-Correcting Code — detects and corrects supported classes of memory/data errors. |
+| GPU | Graphics Processing Unit — a processor suited to highly parallel computation. |
+| GPUDirect | NVIDIA technologies enabling direct GPU/device data paths; a product-family name, not a separate acronym. |
+| I/O | Input/Output — transfers between a processor/application and devices or external systems. |
+| MIG | Multi-Instance GPU — supported NVIDIA hardware partitioning into isolated GPU instances. |
+| MPS | Multi-Process Service — NVIDIA software allowing processes to share GPU execution resources. |
+| NCCL | NVIDIA Collective Communications Library — GPU collective-communication primitives. |
+| NIC | Network Interface Card — the network adapter. |
+| NUMA | Non-Uniform Memory Access — memory latency/bandwidth depends on processor-to-memory locality. |
+| NVIDIA | A GPU vendor and brand name, not a standard acronym to expand. |
+| NVLink | NVIDIA's high-bandwidth device interconnect; a product name rather than a standard acronym. |
+| OOM | Out Of Memory — memory allocation cannot be satisfied under the applicable constraints. |
+| PCIe | Peripheral Component Interconnect Express — a high-speed device interconnect. |
+| RAM | Random-Access Memory — main memory used by running workloads. |
+| RDMA | Remote Direct Memory Access — registered-memory communication using an RDMA-capable device/transport. |
+| SRE | Site Reliability Engineering — engineering service reliability and sustainable operations. |
+| TCP | Transmission Control Protocol — a reliable, ordered byte-stream transport. |
+| cgroup | Control Group — Linux resource accounting and control for groups of tasks. |

@@ -54,6 +54,14 @@ int main() {
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**When is bitset better than a set of integers?**
+
+**Short answer:** A fixed universe of N flags is stored compactly and supports indexed
+tests plus bulk bitwise operations. N is compile-time fixed; use dynamic packed storage
+for a runtime-sized universe or a set for sparse unbounded keys.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| DP | Dynamic Programming — reuse solutions to overlapping subproblems. |

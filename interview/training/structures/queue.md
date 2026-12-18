@@ -60,6 +60,15 @@ int main() {
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**When is a queue preferable to a stack?**
+
+**Short answer:** A queue removes the oldest inserted element, so it fits BFS and
+arrival-order processing. Check empty before front/pop; use a deque directly if both
+ends must be accessible.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| BFS | Breadth-First Search — traversal one distance/level at a time. |
+| FIFO | First In, First Out — process the oldest queued entry first. |

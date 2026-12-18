@@ -58,6 +58,8 @@ int main() {
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**When does ordered map justify its lookup cost?**
+
+**Short answer:** Map keeps unique keys ordered, supporting O(log n) lookup/updates and
+bounds queries with stable references except to erased elements. Use unordered_map for
+expected O(1) lookup without order, or a sorted vector for read-heavy fixed data.

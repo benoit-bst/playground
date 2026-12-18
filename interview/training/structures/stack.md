@@ -60,6 +60,16 @@ int main() {
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**What invariant gives stack its processing order?**
+
+**Short answer:** Only the most recently pushed element is accessible: last in, first
+out. Check empty before top/pop; use queue for arrival order and a vector when arbitrary
+indexing is required.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| DFS | Depth-First Search — traversal exploring a branch before backtracking. |
+| FIFO | First In, First Out — process the oldest queued entry first. |
+| LIFO | Last In, First Out — process the newest stacked entry first. |

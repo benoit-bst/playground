@@ -64,6 +64,14 @@ int main() {
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**Why use a heap instead of sorting every time?**
+
+**Short answer:** The heap invariant exposes the highest-priority element in O(1), with
+O(log n) insertion/removal. It does not keep all elements sorted; sort once for a fixed
+batch or use a set for ordered lookup and arbitrary erasure.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| API | Application Programming Interface — the contract exposed to callers. |

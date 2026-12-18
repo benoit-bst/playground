@@ -55,6 +55,18 @@ assert(cache.get(3) == 30);
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**How does LRU eviction stay efficient without invalid iterators?**
+
+**Short answer:** A hash map locates stable list nodes, and splice moves a hit to the
+MRU front without invalidating its iterator. Lookup/update/eviction are expected O(1);
+capacity zero disables storage, and a simpler map suffices when eviction order is
+irrelevant.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| API | Application Programming Interface — the contract exposed to callers. |
+| LFU | Least Frequently Used — eviction policy preferring the lowest access count. |
+| LRU | Least Recently Used — evicts the entry unused for the longest time. |
+| MRU | Most Recently Used — the most recently accessed cache position. |

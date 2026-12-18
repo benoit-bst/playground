@@ -56,6 +56,8 @@ int main() {
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**Why use a fixed-size array instead of a vector?**
+
+**Short answer:** Contiguous storage gives O(1) indexing with a size fixed by the type
+and no dynamic growth. Use a vector when the size changes; check indices and keep
+borrowed views within the array's lifetime.

@@ -56,6 +56,8 @@ int main() {
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**When is unordered_multimap useful?**
+
+**Short answer:** It stores several values per key with expected O(1) lookup plus O(k)
+to enumerate k matches. Order is unspecified; choose map/multimap for sorted traversal
+or a map of vectors for explicit value groups.

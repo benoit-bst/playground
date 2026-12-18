@@ -14,6 +14,11 @@ or change timing; obtain approval and keep collection bounded.
 
 ## 1. How do you diagnose a process using 100% CPU without progressing?
 
+**Short answer:** Define a useful progress counter, identify hot threads, and check CPU
+quota and affinity. A bounded profile then separates useful computation from spinning,
+retries, allocation/GC work or kernel overhead; validate recovery using completed work
+and latency.
+
 ### First clarify what “100%” and “progress” mean
 
 Depending on tool mode, 100% can mean one fully used logical CPU or the whole
@@ -137,6 +142,11 @@ counting shared pages twice or misattributing cache.”
 
 ## 3. How does the Linux OOM killer work?
 
+**Short answer:** When reclaim and applicable memory constraints cannot satisfy an
+allocation, an OOM path may select eligible victims using context and badness scoring.
+Distinguish global/memcg OOM from kubelet eviction and userspace killers; exit code 137
+alone is not proof.
+
 ### The path to OOM
 
 An allocation can trigger reclaim/compaction and possibly swap. If the required
@@ -195,6 +205,10 @@ and test the peak/recovery path. Disabling OOM protection or adding swap is not 
 universal solution, particularly for latency-sensitive workloads.
 
 ## 4. How do you identify mutex contention?
+
+**Short answer:** Correlate throughput and latency with lock wait/hold times and
+per-thread stacks. Use on-CPU profiles for spinning and off-CPU evidence for blocked
+waiters, then verify the contended lock and owner before changing concurrency.
 
 ### Distinguish waiting from spinning
 
@@ -264,3 +278,25 @@ bounded concurrency under the same load.”
 - [Pressure Stall Information](https://docs.kernel.org/accounting/psi.html)
 - [Kubernetes node-pressure eviction](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)
 - [perf documentation](https://perfwiki.github.io/main/)
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| CPU | Central Processing Unit — the processor executing instructions. |
+| GC | Garbage Collection — automatic reclamation of unused managed memory. |
+| GiB | Gibibyte — 2^30 bytes; a binary unit. |
+| I/O | Input/Output — transfers between a processor/application and devices or external systems. |
+| NIC | Network Interface Card — the network adapter. |
+| NUMA | Non-Uniform Memory Access — memory latency/bandwidth depends on processor-to-memory locality. |
+| OOM | Out Of Memory — memory allocation cannot be satisfied under the applicable constraints. |
+| PID | Process Identifier — identifies a process in a PID namespace. |
+| PSS | Proportional Set Size — resident memory with shared pages proportionally attributed. |
+| QoS | Quality of Service — resource/service classification; in Kubernetes, includes Pod resource classes. |
+| RAM | Random-Access Memory — main memory used by running workloads. |
+| RSS | Resident Set Size for memory accounting; Receive Side Scaling for NIC packet distribution. |
+| SIGKILL | Kill signal — an uncatchable process-termination signal; its source is not necessarily an OOM killer. |
+| TID | Thread Identifier — identifies a Linux thread/task. |
+| VIRT | Virtual memory size — a tool label for a process's mapped/reserved address space. |
+| VSZ | Virtual Size — the size of a process's virtual address space. |
+| cgroup | Control Group — Linux resource accounting and control for groups of tasks. |

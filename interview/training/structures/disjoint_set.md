@@ -51,6 +51,16 @@ assert((redundant == std::pair{1, 3}));
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**Why are Union-Find operations almost constant time?**
+
+**Short answer:** Parent forests with path compression and union by size/rank give
+amortized O(α(n)) operations. They answer incremental connectivity, not paths or general
+edge deletion; use BFS/DFS for one static traversal and validate vertex IDs.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| API | Application Programming Interface — the contract exposed to callers. |
+| BFS | Breadth-First Search — traversal one distance/level at a time. |
+| DFS | Depth-First Search — traversal exploring a branch before backtracking. |

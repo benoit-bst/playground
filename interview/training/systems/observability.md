@@ -144,6 +144,10 @@ notifications, test routing, and review false positives and missed incidents.
 
 ## 8. Is the service broken or is telemetry broken?
 
+**Short answer:** Compare independent user/synthetic evidence with telemetry freshness,
+ingestion and schema changes. An empty chart means unknown until you distinguish no
+traffic from missing or broken measurement.
+
 1. Check direct user/synthetic evidence and independent signals.
 2. Confirm targets, ingestion timestamps and label/schema changes.
 3. Inspect scrape/agent health, queue/backlog, dropped samples and backend limits.
@@ -171,3 +175,16 @@ Keep an independent way to detect failure of the main observability pipeline.
 - [Prometheus querying](https://prometheus.io/docs/prometheus/latest/querying/basics/)
 - [OpenTelemetry concepts](https://opentelemetry.io/docs/concepts/)
 - [Google SRE workbook — SLO alerting](https://sre.google/workbook/alerting-on-slos/)
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| CPU | Central Processing Unit — the processor executing instructions. |
+| HA | High Availability — keeping service usable despite specified failures. |
+| HTTP | Hypertext Transfer Protocol — an application-layer request/response protocol. |
+| RPC | Remote Procedure Call — invoking an operation across a process/network boundary. |
+| SLI | Service Level Indicator — a measured service-quality signal. |
+| SLO | Service Level Objective — a target for an SLI over a defined window. |
+| SRE | Site Reliability Engineering — engineering service reliability and sustainable operations. |
+| p99 | 99th percentile — the value at or below which approximately 99% of observations fall. |

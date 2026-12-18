@@ -52,6 +52,8 @@ int main() {
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**What does unordered_multiset add to unordered_set?**
+
+**Short answer:** It retains duplicate keys: finding one is expected O(1), while
+enumerating k matches costs expected O(1 + k). There is no sorted order; use a frequency
+map when only counts matter.

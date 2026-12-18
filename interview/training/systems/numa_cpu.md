@@ -102,6 +102,11 @@ replacement can recur if placement constraints are unchanged.
 
 ## 5. CPU Manager: when do containers receive exclusive CPUs?
 
+**Short answer:** With kubelet's static policy, eligible containers in Guaranteed pods
+requesting a positive integer CPU count can receive exclusive logical CPUs, subject to
+available/reserved capacity and policy options. This does not by itself guarantee whole
+physical cores, local memory or complete isolation.
+
 With the kubelet **static CPU Manager policy**, eligible containers can receive
 exclusive logical CPUs. The usual interview case is:
 
@@ -317,3 +322,32 @@ separate. Verify the complete path rather than inferring it from a CPU mask.
 These are upstream references, not claims about the configuration of any existing
 cluster. Confirm behavior and feature maturity against the deployed Kubernetes,
 kernel, runtime, device-plugin and hardware versions.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| AMD | Advanced Micro Devices — a processor and accelerator vendor. |
+| API | Application Programming Interface — the contract exposed to callers. |
+| BIOS | Basic Input/Output System — platform firmware; modern systems commonly use UEFI instead. |
+| CFS | Completely Fair Scheduler — the older Linux fair-scheduling design. |
+| CPU | Central Processing Unit — the processor executing instructions. |
+| GPU | Graphics Processing Unit — a processor suited to highly parallel computation. |
+| I/O | Input/Output — transfers between a processor/application and devices or external systems. |
+| NIC | Network Interface Card — the network adapter. |
+| NPS | NUMA Nodes Per Socket — an AMD platform topology configuration. |
+| NUMA | Non-Uniform Memory Access — memory latency/bandwidth depends on processor-to-memory locality. |
+| OS | Operating System — manages hardware resources and execution. |
+| PCIe | Peripheral Component Interconnect Express — a high-speed device interconnect. |
+| QoS | Quality of Service — resource/service classification; in Kubernetes, includes Pod resource classes. |
+| RAM | Random-Access Memory — main memory used by running workloads. |
+| RDMA | Remote Direct Memory Access — registered-memory communication using an RDMA-capable device/transport. |
+| SMT | Simultaneous Multithreading — multiple logical CPUs sharing one physical core's resources. |
+| SR-IOV | Single Root I/O Virtualization — exposes virtual PCIe device functions to isolated consumers. |
+| TLB | Translation Lookaside Buffer — caches virtual-to-physical address translations. |
+| UEFI | Unified Extensible Firmware Interface — modern platform firmware and boot interfaces. |
+| cgroup | Control Group — Linux resource accounting and control for groups of tasks. |
+| p50 | 50th percentile — the median of the measured distribution. |
+| p95 | 95th percentile — the value at or below which approximately 95% of observations fall. |
+| p99 | 99th percentile — the value at or below which approximately 99% of observations fall. |
+| vNUMA | Virtual NUMA — NUMA topology exposed to a virtual machine. |

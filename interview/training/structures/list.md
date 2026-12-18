@@ -60,6 +60,14 @@ int main() {
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**When does a linked list actually beat a vector?**
+
+**Short answer:** Given an iterator, list insertion, erasure and same-list splice are
+O(1), with other node iterators remaining valid. Finding that position is O(n); prefer
+vector for indexing, scanning and cache locality.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| LRU | Least Recently Used — evicts the entry unused for the longest time. |

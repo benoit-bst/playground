@@ -54,6 +54,16 @@ assert(!values.get(-1));
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**What makes this hash map fast, and what can break that bound?**
+
+**Short answer:** Separate chains plus controlled load factor give expected O(1)
+lookup/update; collisions or a rehash can require O(n) work. Equal keys overwrite
+values, and missing keys return optional; use an ordered map when bounds queries or
+ordering matter.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| API | Application Programming Interface — the contract exposed to callers. |
+| STL | Standard Template Library — commonly used shorthand for C++ standard containers, algorithms and iterators. |

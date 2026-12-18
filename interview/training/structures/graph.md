@@ -74,6 +74,15 @@ int main() {
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**When should a graph use adjacency lists instead of a matrix?**
+
+**Short answer:** Lists store O(V + E) entries and support O(V + E) BFS/DFS, so they
+suit sparse graphs. A matrix uses O(V²) space but gives O(1) edge tests; define
+direction, duplicate edges and visited-state handling.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| BFS | Breadth-First Search — traversal one distance/level at a time. |
+| DFS | Depth-First Search — traversal exploring a branch before backtracking. |

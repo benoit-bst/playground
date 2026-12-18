@@ -53,6 +53,14 @@ assert(!history.get("feature", 0));
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**How do you return the latest value at or before a timestamp?**
+
+**Short answer:** Keep each key's versions ordered and use upper_bound, then take its
+predecessor: O(log m) search over m versions after key lookup. Writes must be
+nondecreasing per key; use an ordered tree if out-of-order insertion is required.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| API | Application Programming Interface — the contract exposed to callers. |

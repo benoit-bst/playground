@@ -60,6 +60,8 @@ int main() {
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**How does multiset change the set contract?**
+
+**Short answer:** It preserves equivalent keys in order: lookup is O(log n), while
+visiting k matches costs O(log n + k). Erasing an iterator removes one occurrence;
+erasing a key removes all equivalents. Use set when duplicates have no meaning.

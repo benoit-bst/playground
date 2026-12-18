@@ -71,6 +71,15 @@ int main() {
 
 ## Interview checkpoint
 
-Explain the invariant, justify the bounds above, and name an input where your
-alternative structure would be a better choice. Check empty data, duplicates,
-and ownership/lifetime assumptions before implementing.
+**Why use a trie rather than a hash table of strings?**
+
+**Short answer:** A trie shares key prefixes and follows one transition per character,
+giving O(L) lookup with constant-time child access. It supports prefix queries but can
+use substantial node memory; choose a hash table for exact-key lookup without prefix
+needs.
+
+## Acronyms
+
+| Acronym | Meaning |
+| --- | --- |
+| ASCII | American Standard Code for Information Interchange — a seven-bit character encoding. |
