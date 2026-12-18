@@ -1,3 +1,10 @@
+/*
+ * Goal: Generate all distinct permutations of a string using backtracking.
+ * Example: "ABC" gives ABC, ACB, BAC, BCA, CAB, CBA.
+ *
+ * Compile (GCC, from this directory): g++ -std=c++20 print_all_permutation.cc -o /tmp/print_all_permutation
+ * Run: /tmp/print_all_permutation
+ */
 #include <bits/stdc++.h>
 
 using namespace std;

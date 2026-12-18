@@ -1,3 +1,10 @@
+/*
+ * Goal: Use backtracking to find a path from the top-left to bottom-right through cells marked 1.
+ * Example: In {{1, 0}, {1, 1}}, a path is (0,0) -> (1,0) -> (1,1).
+ *
+ * Compile (GCC, from this directory): g++ -std=c++20 a_rat_in_maze.cc -o /tmp/a_rat_in_maze
+ * Run: /tmp/a_rat_in_maze
+ */
 #include <bits/stdc++.h>
 
 using namespace std;

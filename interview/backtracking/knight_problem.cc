@@ -1,3 +1,10 @@
+/*
+ * Goal: Find a knight's tour visiting every square of the 8-by-8 board exactly once.
+ * Example: From (0,0), a legal next square is (2,1); a full tour labels all 64 squares from 0 to 63.
+ *
+ * Compile (GCC, from this directory): g++ -std=c++20 knight_problem.cc -o /tmp/knight_problem
+ * Run: /tmp/knight_problem
+ */
 #include <bits/stdc++.h>
 
 using namespace std;

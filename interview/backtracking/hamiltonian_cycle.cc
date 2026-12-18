@@ -1,3 +1,10 @@
+/*
+ * Goal: Find a cycle visiting each graph vertex exactly once before returning to the start.
+ * Example: A triangle with edges 0-1, 1-2, 2-0 has Hamiltonian cycle 0 -> 1 -> 2 -> 0.
+ *
+ * Compile (GCC, from this directory): g++ -std=c++20 hamiltonian_cycle.cc -o /tmp/hamiltonian_cycle
+ * Run: /tmp/hamiltonian_cycle
+ */
 #include <bits/stdc++.h>
 
 using namespace std;

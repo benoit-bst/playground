@@ -1,3 +1,10 @@
+/*
+ * Goal: Select a maximum-size set of nonoverlapping activities; the linear variant expects sorted finish times.
+ * Example: Activities (1,2), (3,4), (0,6), (5,7) allow (1,2), (3,4), (5,7).
+ *
+ * Compile (GCC, from this directory): g++ -std=c++20 activity_selection_problem.cc -o /tmp/activity_selection_problem
+ * Run: /tmp/activity_selection_problem
+ */
 // C++ program for activity selection problem.
 // The following implementation assumes that the activities
 // are already sorted according to their finish time
@@ -11,18 +18,20 @@ using namespace std;
 //  f[] -->  An array that contains finish time of all activities
 //  time O(N)
 //  space O(1)
-void printMaxActivities(vector<int> s, vector<int> f)
+void printMaxActivities(span<const int> s, span<const int> f)
 {
     int i, j;
 
     cout <<"Following activities are selected "<< endl;
+    if (s.empty())
+        return;
 
     // The first activity always gets selected
     i = 0;
     cout << " " << i;
 
     // Consider rest of the activities
-    for (j = 1; j < s.size(); j++)
+    for (j = 1; j < static_cast<int>(s.size()); j++)
     {
       // If this activity has start time greater than or
       // equal to the finish time of previously selected
@@ -37,7 +46,9 @@ void printMaxActivities(vector<int> s, vector<int> f)
 
 //  time O(N*log(N) + N) -> O(N*log(N))
 //  space O(N)
-void SelectActivities(vector<int>s,vector<int>f){
+void SelectActivities(span<const int> s, span<const int> f){
+    if (s.empty())
+        return;
 // Vector to store results.
     vector<pair<int,int>>ans;
 
@@ -45,7 +56,7 @@ void SelectActivities(vector<int>s,vector<int>f){
 
     priority_queue<pair<int,int>,vector<pair<int,int>>,greater<pair<int,int>>>p;
 
-    for(int i=0;i<s.size();i++){
+    for(int i=0;i<static_cast<int>(s.size());i++){
         // Pushing elements in priority queue where the key is f[i]
         p.push(make_pair(f[i],s[i]));
     }
@@ -67,8 +78,8 @@ void SelectActivities(vector<int>s,vector<int>f){
     }
     cout << "Following Activities should be selected. " << endl << endl;
 
-    for(auto itr=ans.begin();itr!=ans.end();itr++){
-        cout << "Activity started at: " << (*itr).first << " and ends at  " << (*itr).second << endl;
+    for (const auto& activity : ans) {
+        cout << "Activity started at: " << activity.first << " and ends at  " << activity.second << endl;
     }
 }
 

@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# Goal: Compile all C++ exercises and run regression assertions for selected examples.
+# Example: An anagram regression verifies that "listen" and "silent" match.
+# Compile: No Python build; this runner invokes GCC with -std=c++20.
+# Syntax check (from this directory): python3 -m py_compile test_modern_cpp.py
+# Run (from this directory): CXX=g++ python3 test_modern_cpp.py
 """Compile and exercise the modernized standalone C++20 examples with GCC.
 
 Run: CXX=g++-15 python3 interview/tests/test_modern_cpp.py
@@ -10,14 +15,20 @@ import shlex
 import subprocess
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+from classic_cases import CASES as CLASSIC_CASES
+from container_cases import CASES as CONTAINER_CASES
+from essential_cases import CASES as ESSENTIAL_CASES
+from extra_cases import CASES as EXTRA_CASES
 
 ROOT = Path(__file__).resolve().parents[1]
 CXX = shlex.split(os.environ.get("CXX", "g++"))
 
 # Each example has its own main, so compile each test in a separate translation unit.
 CASES = {
-    "array/merge_k_sorted_arrays.cc": r"""
+    "arrays/merge_k_sorted_arrays.cc": r"""
         const std::vector<std::vector<int>> rows{{}, {1, 4}, {}, {2, 3}};
         std::vector<int> output{99};
         mergeKArrays(rows, output);
@@ -30,7 +41,7 @@ CASES = {
         mergeKArrays_heap({}, output);
         assert(output.empty());
     """,
-    "array/remove_duplicates_from_sorted_array.cc": r"""
+    "arrays/remove_duplicates_from_sorted_array.cc": r"""
         std::vector<int> values;
         assert(inplace_remove_duplicates(values) == 0);
         values = {1, 1, 2, 2, 3};
@@ -42,7 +53,7 @@ CASES = {
         values = {7};
         assert(inplace_remove_duplicates(values) == 1);
     """,
-    "array/smallest_largest_elements_unsorted_array.cc": r"""
+    "arrays/smallest_largest_elements_unsorted_array.cc": r"""
         smallest_largest_elem({});
         smallest_largest_elem_sort({});
         const std::vector<int> values{-3, 8, 2};
@@ -52,7 +63,7 @@ CASES = {
         std::cout.rdbuf(previous);
         assert(capture.str() == "first  : -3\nsecond : 8\n");
     """,
-    "array/sum_pairs.cc": r"""
+    "arrays/sum_pairs.cc": r"""
         std::vector<int> values;
         assert(!sum_pairs(0, values));
         assert(!sum_pairs_with_sort(0, values));
@@ -64,7 +75,7 @@ CASES = {
         assert(sum_pairs_with_sort(10, values));
         assert(sum_pairs_with_hash(10, values));
     """,
-    "basic/basic_loop.cc": r"""
+    "fundamentals/basic_loop.cc": r"""
         const std::vector<std::vector<std::size_t>> matrix{{1, 2, 3}, {4}};
         std::vector<std::vector<bool>> checked{{false, false, false}, {false}};
         backtracking(matrix, checked, 0, 0);
@@ -72,7 +83,7 @@ CASES = {
         backtracking(matrix, checked, -1, 0);
         backtracking({}, checked, 0, 0);
     """,
-    "basic/basic_string_algorithm.cc": r"""
+    "fundamentals/basic_string_algorithm.cc": r"""
         assert(trimy("<hello'>") == "hello");
         assert(trimy("<>'").empty());
         assert(trimy("").empty());
@@ -81,7 +92,7 @@ CASES = {
         assert(asciitolower('Z') == 'z');
         assert(asciitolower('!') == '!');
     """,
-    "count/sum_of_two_values.cc": r"""
+    "arrays/sum_of_two_values.cc": r"""
         assert(!sum_of_two_values({}, 0));
         assert(!sum_of_two_values_2({}, 0));
         const std::vector<int> values{-1, 4, 8};
@@ -89,7 +100,7 @@ CASES = {
         assert(sum_of_two_values_2(values, 3));
         assert(!sum_of_two_values_2({5}, 10));
     """,
-    "frequency/frequency_and_max.cc": r"""
+    "arrays/frequency_and_max.cc": r"""
         assert(equalizeArray({}) == 0);
         const std::vector<int> values{1, 2, 2, 3, 2};
         assert(equalizeArray(values) == 2);
@@ -101,19 +112,19 @@ CASES = {
         assert(!checkJobs(starts, ends, 3));
         assert(checkJobs(starts, ends, 1));
     """,
-    "nitpicking_games/Climbing_the_Leaderboard.cc": r"""
+    "searching/Climbing_the_Leaderboard.cc": r"""
         const std::vector<int> scores{5, 25, 50, 120};
         assert((climbingLeaderboard({100, 100, 50, 40, 40, 20, 10}, scores)
                 == std::vector<int>{6, 4, 2, 1}));
         assert(climbingLeaderboard({}, {}).empty());
     """,
-    "nitpicking_games/closest_numbers.cc": r"""
+    "arrays/closest_numbers.cc": r"""
         std::vector<int> values;
         closest_numbers(values);
         values = {1};
         closest_numbers(values);
     """,
-    "nitpicking_games/cut_the_stick.cc": r"""
+    "greedy/cut_the_stick.cc": r"""
         std::ostringstream capture;
         auto* previous = std::cout.rdbuf(capture.rdbuf());
         std::vector<int> values;
@@ -125,7 +136,7 @@ CASES = {
         std::cout.rdbuf(previous);
         assert(capture.str() == "1\n4\n2\n1\n");
     """,
-    "nitpicking_games/find_median.cc": r"""
+    "arrays/find_median.cc": r"""
         assert(findMedian({9, 1, 5}) == 5);
         assert(findMedian({1, 2}) == 1); // Lower median.
         assert(findMedian_2({1, 2}) == 1.5);
@@ -138,7 +149,7 @@ CASES = {
             assert(rejected);
         }
     """,
-    "sort/counting_sort.cc": r"""
+    "sorting/counting_sort.cc": r"""
         assert(counting_sort({}).empty());
         const std::vector<int> values{4, 1, 1, 0};
         assert((counting_sort(values) == std::vector<int>{0, 1, 1, 4}));
@@ -152,13 +163,13 @@ CASES = {
         catch (const std::invalid_argument&) { rejected = true; }
         assert(rejected);
     """,
-    "sort/overloading_sort.cpp": r"""
+    "sorting/overloading_sort.cpp": r"""
         std::vector<std::string> files{"bat", "apple", "batman", "bat"};
         sort_files(files);
         assert((files == std::vector<std::string>{"apple", "batman", "bat", "bat"}));
         assert(!my_compare("bat", "bat"));
     """,
-    "string/is_anagram.cc": r"""
+    "strings/is_anagram.cc": r"""
         assert(areAnagram("", ""));
         assert(areAnagram1("", ""));
         assert(areAnagram("listen", "silent"));
@@ -166,7 +177,7 @@ CASES = {
         assert(!areAnagram("a", "aa"));
         assert(!areAnagram1("a", "b"));
     """,
-    "string/is_isogram.cc": r"""
+    "strings/is_isogram.cc": r"""
         assert(is_isogram(""));
         assert(fast_is_isogram(""));
         assert(is_isogram("abc"));
@@ -174,7 +185,7 @@ CASES = {
         assert(!is_isogram("aba"));
         assert(!fast_is_isogram("aba"));
     """,
-    "string/palindrome/numeric_palindrome.cpp": r"""
+    "math/numeric_palindrome.cpp": r"""
         for (const auto value : {0LL, 7LL, 121LL, 123454321LL}) {
             assert(number_is_palindrome(value));
             assert(number_is_palindrome_2(value));
@@ -187,7 +198,29 @@ CASES = {
 }
 
 
+CASES.update(EXTRA_CASES)
+CASES.update(ESSENTIAL_CASES)
+CASES.update(CLASSIC_CASES)
+CASES.update(CONTAINER_CASES)
+
+
 class ModernCppTests(unittest.TestCase):
+    def test_all_sources_compile(self):
+        sources = sorted(path for path in ROOT.rglob('*')
+                         if path.suffix in {'.cc', '.cpp'})
+
+        def compile_source(path):
+            result = subprocess.run(
+                CXX + ['-std=c++20', '-pedantic-errors', '-fsyntax-only', str(path)],
+                capture_output=True, text=True, timeout=60,
+            )
+            return path, result
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            for path, result in pool.map(compile_source, sources):
+                with self.subTest(source=str(path.relative_to(ROOT))):
+                    self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_examples(self):
         with tempfile.TemporaryDirectory(prefix="interview-cpp20-") as temporary:
             directory = Path(temporary)
@@ -196,7 +229,9 @@ class ModernCppTests(unittest.TestCase):
                     source = directory / f"test_{index}.cc"
                     binary = directory / f"test_{index}"
                     source.write_text(
-                        '#include <cassert>\n#include <climits>\n#include <sstream>\n'
+                        '#include <algorithm>\n#include <array>\n#include <cassert>\n'
+                        '#include <climits>\n#include <span>\n#include <sstream>\n'
+                        '#include <string_view>\n#include <vector>\n'
                         '#define main example_main\n'
                         f'#include "{(ROOT / relative).as_posix()}"\n'
                         '#undef main\nint main() {\n'
@@ -205,6 +240,7 @@ class ModernCppTests(unittest.TestCase):
                     )
                     compiled = subprocess.run(
                         CXX + ['-std=c++20', '-Wall', '-Wextra', '-Wpedantic',
+                               '-pedantic-errors', '-D_GLIBCXX_ASSERTIONS',
                                '-Werror', str(source), '-o', str(binary)],
                         capture_output=True, text=True, timeout=60,
                     )

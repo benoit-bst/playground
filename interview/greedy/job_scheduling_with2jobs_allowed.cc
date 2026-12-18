@@ -1,3 +1,10 @@
+/*
+ * Goal: Decide whether a schedule can run with at most two jobs active simultaneously.
+ * Example: Jobs (1,4), (2,3), (1,4) need three simultaneous slots, so return false.
+ *
+ * Compile (GCC, from this directory): g++ -std=c++20 job_scheduling_with2jobs_allowed.cc -o /tmp/job_scheduling_with2jobs_allowed
+ * Run: /tmp/job_scheduling_with2jobs_allowed
+ */
 #include <bits/stdc++.h>
 using namespace std;
 

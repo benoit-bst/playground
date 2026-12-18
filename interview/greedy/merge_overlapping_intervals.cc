@@ -1,3 +1,10 @@
+/*
+ * Goal: Merge overlapping intervals into disjoint ranges.
+ * Example: {[1,3], [2,4], [5,7], [6,8]} merges into {[1,4], [5,8]}.
+ *
+ * Compile (GCC, from this directory): g++ -std=c++20 merge_overlapping_intervals.cc -o /tmp/merge_overlapping_intervals
+ * Run: /tmp/merge_overlapping_intervals
+ */
 // A C++ program for merging overlapping intervals
 #include<bits/stdc++.h>
 using namespace std;
@@ -20,9 +27,10 @@ bool compareInterval(Interval i1, Interval i2)
 // overlapping intervals and prints the result
 // Time complexity of the method is O(nLogn) which is for sorting.
 // Once the array of intervals is sorted, merging takes linear time.
-// O(1) Extra Space Solution
-void mergeIntervals(Interval arr[], int n)
+// O(N) extra space for the stack.
+void mergeIntervals(span<Interval> arr)
 {
+    const int n = static_cast<int>(arr.size());
     // Test if the given set has at least one interval
     if (n <= 0)
         return;
@@ -31,7 +39,7 @@ void mergeIntervals(Interval arr[], int n)
     stack<Interval> s;
 
     // sort the intervals in increasing order of start time
-    sort(arr, arr+n, compareInterval);
+    sort(arr.begin(), arr.end(), compareInterval);
 
     // push the first interval to stack
     s.push(arr[0]);
@@ -72,19 +80,19 @@ void mergeIntervals(Interval arr[], int n)
 int main()
 {
     {
-        Interval arr[] =  { {6,8}, {1,9}, {2,4}, {4,7} };
-        int n = sizeof(arr)/sizeof(arr[0]);
-        mergeIntervals(arr, n); // [1,9]
+        array<Interval, 4> arr = {{ {6,8}, {1,9}, {2,4}, {4,7} }};
+
+        mergeIntervals(arr); // [1,9]
     }
     {
-        Interval arr[] =  { {1,2}, {3,4}, {5,6}, {7,8} };
-        int n = sizeof(arr)/sizeof(arr[0]);
-        mergeIntervals(arr, n); // [7,8] [5,6] [3,4] [1,2]
+        array<Interval, 4> arr = {{ {1,2}, {3,4}, {5,6}, {7,8} }};
+
+        mergeIntervals(arr); // [7,8] [5,6] [3,4] [1,2]
     }
     {
-        Interval arr[] =  { {1,3}, {2,4}, {5,7}, {6,8} };
-        int n = sizeof(arr)/sizeof(arr[0]);
-        mergeIntervals(arr, n); // [5,8] [1,4]
+        array<Interval, 4> arr = {{ {1,3}, {2,4}, {5,7}, {6,8} }};
+
+        mergeIntervals(arr); // [5,8] [1,4]
     }
 
     return 0;

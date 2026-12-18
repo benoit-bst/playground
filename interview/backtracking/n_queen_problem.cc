@@ -1,3 +1,10 @@
+/*
+ * Goal: Place n queens on an n-by-n board so none share a row, column, or diagonal.
+ * Example: For n = 4, zero-based queen rows by column can be {1, 3, 0, 2}.
+ *
+ * Compile (GCC, from this directory): g++ -std=c++20 n_queen_problem.cc -o /tmp/n_queen_problem
+ * Run: /tmp/n_queen_problem
+ */
 #include <bits/stdc++.h>
 
 using namespace std;

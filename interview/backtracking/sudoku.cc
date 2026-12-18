@@ -1,3 +1,10 @@
+/*
+ * Goal: Fill a 9-by-9 Sudoku grid; zero denotes an empty cell, and rows, columns, and boxes need 1-9.
+ * Example: A row {0, 2, 3, 4, 5, 6, 7, 8, 9} needs 1 in its first cell if column and box allow it.
+ *
+ * Compile (GCC, from this directory): g++ -std=c++20 sudoku.cc -o /tmp/sudoku
+ * Run: /tmp/sudoku
+ */
 #include <iostream>
 #include <queue>
 
