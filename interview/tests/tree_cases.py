@@ -5,7 +5,7 @@
 CASES = {
     "data_structures/trees/binary_tree.cc": r"""
         std::vector<int> result{99};
-        for (const auto traversal : {preorder, inorder, postorder}) {
+        for (const auto traversal : {preorder, inorder, inorder_iterative, postorder}) {
             traversal(nullptr, result);
             assert((result == std::vector<int>{99}));
         }
@@ -21,6 +21,9 @@ CASES = {
         result.clear();
         inorder(&root, result);
         assert((result == std::vector<int>{INT_MAX, -1, -1, 0, INT_MIN}));
+        std::vector<int> iterative{99};
+        inorder_iterative(&root, iterative);
+        assert((iterative == std::vector<int>{99, INT_MAX, -1, -1, 0, INT_MIN}));
         result.clear();
         postorder(&root, result);
         assert((result == std::vector<int>{INT_MAX, -1, -1, INT_MIN, 0}));
@@ -29,7 +32,7 @@ CASES = {
         assert(!contains(&root, 123));
         assert(root.left == &left && root.right == &low);
         assert(left.left == &high && left.right == &duplicate);
-        for (const auto traversal : {preorder, inorder, postorder}) {
+        for (const auto traversal : {preorder, inorder, inorder_iterative, postorder}) {
             result.clear();
             traversal(&low, result);
             assert((result == std::vector<int>{INT_MIN}));
@@ -47,13 +50,32 @@ CASES = {
         preorder(chain.data(), result);
         assert(result == expected);
         std::reverse(expected.begin(), expected.end());
-        for (const auto traversal : {inorder, postorder}) {
+        for (const auto traversal : {inorder, inorder_iterative, postorder}) {
             result.clear();
             traversal(chain.data(), result);
             assert(result == expected);
         }
         assert(countNodes(chain.data()) == 63 && treeHeight(chain.data()) == 63);
         assert(contains(chain.data(), 62) && !contains(chain.data(), 63));
+        // A deep chain exercises the explicit stack without recursive traversal.
+        std::vector<TreeNode> deep(10000);
+        for (std::size_t i = 0; i < deep.size(); ++i) {
+            deep[i].value = static_cast<int>(i);
+            if (i + 1 < deep.size()) deep[i].left = &deep[i + 1];
+        }
+        result.clear();
+        inorder_iterative(deep.data(), result);
+        assert(result.size() == deep.size());
+        for (std::size_t i = 0; i < result.size(); ++i)
+            assert(result[i] == static_cast<int>(deep.size() - 1 - i));
+        for (std::size_t i = 0; i < deep.size(); ++i) {
+            deep[i].left = nullptr;
+            if (i + 1 < deep.size()) deep[i].right = &deep[i + 1];
+        }
+        result.clear();
+        inorder_iterative(deep.data(), result);
+        for (std::size_t i = 0; i < deep.size(); ++i)
+            assert(result[i] == static_cast<int>(i));
     """,
     "data_structures/trees/avl_tree.cc": r"""
         auto validate = [&](auto&& self, const AVLNode* node,

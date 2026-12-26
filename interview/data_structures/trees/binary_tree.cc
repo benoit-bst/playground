@@ -25,6 +25,15 @@ For example, preorder follows these recursive calls:
            -> return to 10 -> visit 20 -> visit 60.
 Returning to a parent does NOT append its value again.
 
+Iterative inorder uses an explicit stack (top on the right), not recursion:
+  Step   Action                           Stack       Output
+   1     Push 10,30,40; pop/visit 40       [10,30]     [40]
+   2     Pop/visit 30; go right to 50      [10]        [40,30]
+   3     Push 50; pop/visit 50             [10]        [40,30,50]
+   4     Pop/visit 10; go right to 20      []          [40,30,50,10]
+   5     Push 20; pop/visit 20; go to 60   []          [40,30,50,10,20]
+   6     Push 60; pop/visit 60             []          [40,30,50,10,20,60]
+
 Height is computed from the leaves upward:
 
              10 [h=3]              height = 1 + max(left, right)
@@ -40,6 +49,7 @@ Contract: A binary tree has at most two children per node. Unlike a BST, values
 Complexity: Each traversal, count, and search takes O(n) worst-case time;
             height also takes O(n). Recursion uses O(h) stack space, excluding
             traversal output. A very deep tree can exhaust the call stack.
+            Iterative inorder uses O(h) explicit stack space instead.
 Compile: g++ -std=c++20 binary_tree.cc -o /tmp/binary_tree
 Run: /tmp/binary_tree
 */
@@ -64,6 +74,25 @@ void inorder(const TreeNode* node, vector<int>& result) {
     inorder(node->left, result);
     result.push_back(node->value);
     inorder(node->right, result);
+}
+
+// Same append-to-result contract as inorder(), but without recursive calls.
+void inorder_iterative(const TreeNode* node, vector<int>& result) {
+    stack<const TreeNode*> pending;
+    const TreeNode* current = node;
+
+    while (current != nullptr || !pending.empty()) {
+        // Save ancestors while descending to the leftmost unvisited node.
+        while (current != nullptr) {
+            pending.push(current);
+            current = current->left;
+        }
+
+        current = pending.top();
+        pending.pop();
+        result.push_back(current->value);
+        current = current->right;
+    }
 }
 
 void postorder(const TreeNode* node, vector<int>& result) {
@@ -95,9 +124,11 @@ int main() {
     TreeNode twenty{20, nullptr, &sixty};
     TreeNode root{10, &thirty, &twenty};
 
-    vector<int> pre, in, post;
+    vector<int> pre, in, in_iterative, post;
     preorder(&root, pre);
     inorder(&root, in);
+    inorder_iterative(&root, in_iterative);
+    assert(in_iterative == in);
     postorder(&root, post);
     assert((pre == vector<int>{10, 30, 40, 50, 20, 60}));
     assert((in == vector<int>{40, 30, 50, 10, 20, 60}));
@@ -107,6 +138,8 @@ int main() {
     for (int value : pre) cout << value << ' ';
     cout << "\nInorder: ";
     for (int value : in) cout << value << ' ';
+    cout << "\nIterative inorder: ";
+    for (int value : in_iterative) cout << value << ' ';
     cout << "\nPostorder: ";
     for (int value : post) cout << value << ' ';
     cout << "\nNodes: " << countNodes(&root)
