@@ -1,103 +1,92 @@
 /*
-Goal: Implement an int-to-int hash map without using map or unordered_map.
-Example: put(1, 10), put(9, 90), put(1, 11), get(1) -> 11;
-         erase(9) -> true; get(9) -> nullopt.
+Goal: Implement an int-to-int hash map using buckets of entries.
+1. Hash the key to choose a bucket.
+2. Search that bucket for the exact key (different keys can collide).
+3. Double the bucket count when a new entry would exceed one entry per bucket
+   on average. Rehash all entries because their bucket indices can change.
 
-What this container is:
-  A dictionary associates unique keys with values. Hashing chooses a bucket;
-  separate chaining stores colliding keys in a list inside that bucket.
-  A hash collision is NOT key equality: always compare the original keys.
+put returns true for a new key, false for an update. get returns nullopt on a miss.
+Negative keys and all int values are supported. Copies are independent.
+Expected: get/erase O(1), put amortized O(1), assuming well-distributed hashes.
+Worst case: get/erase O(N), put O(N + B) during growth. Space: O(N + B).
 
-Operations and complexity (n entries, b buckets):
-  get(key) -> optional<int>: expected O(1), worst O(n); no insertion on a miss.
-  put(key, value) -> bool: true for insertion, false for overwrite; expected
-    amortized O(1), worst O(n + b) when rehashing or traversing collisions.
-  erase(key) -> bool: expected O(1), worst O(n).
-  size()/empty()/bucket_count(): O(1). Storage: O(n + b).
-  These expected bounds assume a reasonable key distribution, not adversarial keys.
-
-Invariants and implementation:
-  Every entry is in hash(key) % bucket_count(), with no duplicate keys.
-  Rehash to twice as many buckets before load factor n / b would exceed 1.
-  Rehash must redistribute entries: the bucket modulo changes with capacity.
-  The bucket array/list are STL storage only; dictionary logic is explicit.
-
-Contract and pitfalls:
-  Negative keys and all int values are valid; optional distinguishes a missing
-  key from a stored -1. Zero initial buckets throws invalid_argument.
-  Results are value copies; no iterators or references into buckets are exposed.
-  Copying copies entries independently; this exercise provides copy semantics
-  rather than a separate move implementation.
-
-When to use / STL alternative:
-  Fast exact-key lookup without ordering. In production use unordered_map;
-  choose map when sorted keys or guaranteed logarithmic lookup are needed.
-  Follow-up: implement open addressing, tombstones, and configurable hashers.
-
-Compile (from this directory): g++ -std=c++20 hash_map.cc -o /tmp/hash_map
+Compile: g++ -std=c++20 hash_map.cc -o /tmp/hash_map
 Run: /tmp/hash_map
 */
 #include <bits/stdc++.h>
 using namespace std;
 
 class IntHashMap {
-    vector<list<pair<int, int>>> buckets;
+    struct Entry {
+        int key;
+        int value;
+    };
+
+    vector<list<Entry>> buckets;
     size_t entry_count = 0;
 
-    size_t bucket_for(int key, size_t count) const {
-        return hash<int>{}(key) % count;
+    size_t bucketIndex(int key, size_t bucket_count) const {
+        return hash<int>{}(key) % bucket_count;
     }
 
     void grow() {
-        if (buckets.size() > buckets.max_size() / 2) {
+        if (buckets.size() > buckets.max_size() / 2)
             throw length_error("hash map cannot grow further");
-        }
-        vector<list<pair<int, int>>> replacement(buckets.size() * 2);
+
+        vector<list<Entry>> larger(buckets.size() * 2);
         for (const auto& bucket : buckets) {
             for (const auto& entry : bucket) {
-                replacement[bucket_for(entry.first, replacement.size())].push_back(entry);
+                const size_t index = bucketIndex(entry.key, larger.size());
+                larger[index].push_back(entry);
             }
         }
-        buckets.swap(replacement);
+        buckets.swap(larger);
     }
 
 public:
-    explicit IntHashMap(size_t initial_buckets = 8) : buckets(initial_buckets) {
-        if (initial_buckets == 0) throw invalid_argument("bucket count must be positive");
+    explicit IntHashMap(size_t bucket_count = 8) : buckets(bucket_count) {
+        if (bucket_count == 0)
+            throw invalid_argument("bucket count must be positive");
     }
-    IntHashMap(const IntHashMap&) = default;
-    IntHashMap& operator=(const IntHashMap&) = default;
 
     size_t size() const { return entry_count; }
     bool empty() const { return entry_count == 0; }
     size_t bucket_count() const { return buckets.size(); }
 
     optional<int> get(int key) const {
-        const auto& bucket = buckets[bucket_for(key, buckets.size())];
-        for (const auto& [stored_key, value] : bucket) {
-            if (stored_key == key) return value;
+        const size_t index = bucketIndex(key, buckets.size());
+        const auto& bucket = buckets[index];
+        for (const auto& entry : bucket) {
+            if (entry.key == key)
+                return entry.value;
         }
         return nullopt;
     }
 
     bool put(int key, int value) {
-        for (auto& [stored_key, stored_value] : buckets[bucket_for(key, buckets.size())]) {
-            if (stored_key == key) {
-                stored_value = value;
+        size_t index = bucketIndex(key, buckets.size());
+        for (auto& entry : buckets[index]) {
+            if (entry.key == key) {
+                entry.value = value;
                 return false;
             }
         }
-        if (entry_count == buckets.size()) grow();
-        buckets[bucket_for(key, buckets.size())].emplace_back(key, value);
+
+        if (entry_count == buckets.size()) {
+            grow();
+            index = bucketIndex(key, buckets.size()); // The bucket may change.
+        }
+        buckets[index].push_back({key, value});
         ++entry_count;
         return true;
     }
 
     bool erase(int key) {
-        auto& bucket = buckets[bucket_for(key, buckets.size())];
-        for (auto position = bucket.begin(); position != bucket.end(); ++position) {
-            if (position->first == key) {
-                bucket.erase(position);
+        const size_t index = bucketIndex(key, buckets.size());
+        auto& bucket = buckets[index];
+        for (auto it = bucket.begin(); it != bucket.end(); ++it) {
+            if (it->key == key) {
+                bucket.erase(it);
                 --entry_count;
                 return true;
             }
@@ -109,8 +98,8 @@ public:
 int main() {
     IntHashMap dictionary;
     dictionary.put(1, 10);
-    dictionary.put(9, 90);
-    dictionary.put(1, 11);
+    dictionary.put(9, 90); // May share a bucket with another key.
+    dictionary.put(1, 11); // Update the existing value.
     cout << *dictionary.get(1) << '\n'; // 11
     dictionary.erase(9);
     cout << boolalpha << dictionary.get(9).has_value() << '\n'; // false

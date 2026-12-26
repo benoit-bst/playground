@@ -56,6 +56,24 @@ int iterative_binarySearch(span<const int> arr, int l, int r, int x)
     return -1;
 }
 
+// Recursive alternative: search a smaller view instead of passing bounds.
+// Time: O(log N), extra space: O(log N) for the call stack.
+int binarySearch(span<const int> values, int target)
+{
+    if (values.empty())
+        return -1;
+
+    const int middle = static_cast<int>(values.size() / 2);
+    if (values[middle] == target)
+        return middle;
+    if (target < values[middle])
+        return binarySearch(values.first(middle), target);
+
+    const int found = binarySearch(values.subspan(middle + 1), target);
+    // Convert the right half's local index back to this span's index.
+    return found == -1 ? -1 : middle + 1 + found;
+}
+
 int main()
 {
     auto arr = array{ 10, 12, 13, 16, 18, 19, 20, 21,
@@ -65,5 +83,6 @@ int main()
     int x = 13;
     cout << "index : " << binarySearch(arr, x, 0, n -1) << endl; // 2
     cout << "index : " << iterative_binarySearch(arr, 0, n -1, x) << endl; // 2
+    cout << "index : " << binarySearch(arr, x) << endl; // 2
     return 0;
 }

@@ -5,7 +5,12 @@
  * Compile (GCC, from this directory): g++ -std=c++20 arrays_left_rotation.cc -o /tmp/arrays_left_rotation
  * Run: /tmp/arrays_left_rotation
  */
-#include <bits/stdc++.h>
+#include <array>
+#include <cstddef>
+#include <iostream>
+#include <span>
+#include <utility>
+
 using namespace std;
 
 // In-place reversal with explicit swaps, used by the rotation algorithm.
@@ -32,6 +37,22 @@ void array_left_rotation(span<int> values, int count)
     reverse_segment(values.first(offset));
     reverse_segment(values.subspan(offset));
     reverse_segment(values);
+}
+
+// Rotate right by count positions. Nonpositive rotations leave the input unchanged.
+void array_right_rotation(span<int> values, int count)
+{
+    if (values.empty() || count <= 0)
+        return;
+
+    const auto offset = static_cast<size_t>(count) % values.size();
+    if (offset == 0)
+        return;
+
+    // ABC | DE -> EDC | BA -> DE | ABC
+    reverse_segment(values);
+    reverse_segment(values.first(offset));
+    reverse_segment(values.subspan(offset));
 }
 
 void print(span<const int> values)

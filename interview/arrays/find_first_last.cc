@@ -12,6 +12,8 @@ using namespace std;
 
 // Function for finding first and last occurrence
 // of an elements
+// O(N)
+// O(1)
 void findFirstAndLast(span<const int> arr, int x)
 {
     const int n = static_cast<int>(arr.size());

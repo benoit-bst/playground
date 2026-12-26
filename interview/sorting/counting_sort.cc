@@ -9,6 +9,21 @@
 
 using namespace std;
 
+// Find the largest value with a simple linear scan.
+int findMaximum(span<const int> arr)
+{
+    if (arr.empty())
+        throw invalid_argument("findMaximum requires at least one value");
+
+    int maximum = arr[0];
+    for (size_t i = 1; i < arr.size(); i++)
+    {
+        if (arr[i] > maximum)
+            maximum = arr[i];
+    }
+    return maximum;
+}
+
 // O(N + K) time, O(N + K) space. This variant accepts non-negative values.
 vector<int> counting_sort(span<const int> arr)
 {
@@ -17,7 +32,7 @@ vector<int> counting_sort(span<const int> arr)
     if (ranges::any_of(arr, [](int value) { return value < 0; }))
         throw invalid_argument("counting_sort requires non-negative values");
 
-    const auto maximum = *ranges::max_element(arr);
+    const int maximum = findMaximum(arr);
     vector<size_t> counts(static_cast<size_t>(maximum) + 1);
     for (const int value : arr)
         ++counts[value];
@@ -35,7 +50,13 @@ void countSort(vector<int>& arr)
     if (arr.empty())
         return;
 
-    const auto [minimum, maximum] = ranges::minmax(arr);
+    const int maximum = findMaximum(arr);
+    int minimum = arr[0];
+    for (const int value : arr)
+    {
+        if (value < minimum)
+            minimum = value;
+    }
     const auto offset = [minimum](int value) {
         return static_cast<size_t>(static_cast<long long>(value) - minimum);
     };
@@ -45,8 +66,12 @@ void countSort(vector<int>& arr)
     partial_sum(counts.begin(), counts.end(), counts.begin());
 
     vector<int> output(arr.size());
-    for (const int value : arr | views::reverse)
+    // Visit the input backward to preserve the order of equal values.
+    for (size_t i = arr.size(); i > 0; i--)
+    {
+        const int value = arr[i - 1];
         output[--counts[offset(value)]] = value;
+    }
     arr = std::move(output);
 }
 

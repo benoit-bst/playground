@@ -153,9 +153,14 @@ CASES = {
         check("aaaaa", "aaa");
     """,
     "data_structures/trees/binary_tree_level_order.cc": r"""
-        assert(level_order(nullptr).empty());
+        const auto check = [](const TreeNode* root,
+                              const std::vector<std::vector<int>>& expected) {
+            assert(level_order(root) == expected);
+            assert(level_order_recursive(root) == expected);
+        };
+        check(nullptr, {});
         TreeNode leaf{5};
-        assert((level_order(&leaf) == std::vector<std::vector<int>>{{5}}));
+        check(&leaf, {{5}});
         std::vector<TreeNode> nodes;
         for (int value = 0; value < 63; ++value) nodes.push_back({value});
         for (std::size_t i = 0; 2 * i + 2 < nodes.size(); ++i) {
@@ -168,10 +173,15 @@ CASES = {
             for (int i = start; i < start + width; ++i) level.push_back(i);
             expected.push_back(level);
         }
-        assert(level_order(&nodes[0]) == expected);
+        check(&nodes[0], expected);
         assert(nodes[0].left == &nodes[1]);
         TreeNode last{7}, middle{7, nullptr, &last}, root{7, &middle};
-        assert((level_order(&root) == std::vector<std::vector<int>>{{7}, {7}, {7}}));
+        check(&root, {{7}, {7}, {7}});
+        TreeNode a{4}, b{5}, left{2, nullptr, &a}, right{3, &b};
+        TreeNode sparse{1, &left, &right};
+        check(&sparse, {{1}, {2, 3}, {4, 5}});
+        assert(sparse.left == &left && sparse.right == &right);
+        assert(left.right == &a && right.left == &b);
     """,
     "data_structures/trees/lowest_common_ancestor.cc": r"""
         // Equal values deliberately ensure comparisons use node identity.

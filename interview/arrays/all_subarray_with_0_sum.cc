@@ -9,8 +9,8 @@
 using namespace std;
 
 
-// Time Complexity: O(N)
-// Auxiliary Space: O(N)
+// Time Complexity: O(N^2)
+// Auxiliary Space: O(1)
 vector< pair<int, int> > brute_findSubArrays(int arr[], int n)
 {
     vector <pair<int, int>> out;

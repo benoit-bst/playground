@@ -6,8 +6,11 @@ Difficulty: Medium. Time: O(n). Extra space: O(w), excluding output;
             w is the maximum level width.
 Contract: Input is an acyclic tree with no shared nodes. nullptr gives [].
           Nodes are borrowed, never modified or deleted.
-Approach: BFS with a queue. Snapshot its size before processing each level,
-          so newly queued children belong to the next output row.
+Approaches:
+  - BFS with a queue: snapshot its size before processing each level.
+  - Recursive DFS: use the depth to choose the output row, visiting left first.
+    Time: O(n). Extra space: O(h) call stack, excluding output; h is tree height.
+    A very deep tree can exhaust the call stack; prefer BFS in that case.
 Compile (from this directory): g++ -std=c++20 binary_tree_level_order.cc -o /tmp/binary_tree_level_order
 Run: /tmp/binary_tree_level_order
 */
@@ -40,11 +43,36 @@ vector<vector<int>> level_order(const TreeNode* root) {
     return result;
 }
 
+// Visit each node and append its value to the row for its depth.
+void collect_levels(const TreeNode* node, size_t depth, vector<vector<int>>& result) {
+    if (node == nullptr) return;
+
+    if (depth == result.size())
+        result.push_back({}); // First node encountered at this depth.
+    result[depth].push_back(node->value);
+
+    collect_levels(node->left, depth + 1, result);
+    collect_levels(node->right, depth + 1, result);
+}
+
+vector<vector<int>> level_order_recursive(const TreeNode* root) {
+    vector<vector<int>> result;
+    collect_levels(root, 0, result);
+    return result;
+}
+
 int main() {
     TreeNode nine{9}, fifteen{15}, seven{7};
     TreeNode twenty{20, &fifteen, &seven};
     TreeNode root{3, &nine, &twenty};
-    for (const auto& level : level_order(&root)) {
+    const auto iterative = level_order(&root);
+    const auto recursive = level_order_recursive(&root);
+    const vector<vector<int>> expected{{3}, {9, 20}, {15, 7}};
+    assert(recursive == expected);
+    assert(recursive == iterative);
+
+    cout << "Recursive level order:\n";
+    for (const auto& level : recursive) {
         for (const int value : level) cout << value << ' ';
         cout << '\n';
     }

@@ -5,13 +5,17 @@
  * Compile (GCC, from this directory): g++ -std=c++20 closest_numbers.cc -o /tmp/closest_numbers
  * Run: /tmp/closest_numbers
  */
-#include <bits/stdc++.h>
+#include <algorithm>
+#include <climits>
+#include <cstddef>
+#include <iostream>
+#include <map>
+#include <vector>
 
 using namespace std;
 
 
-// O(4*N + N*logN)
-// O(N)
+// O(N log N) time, O(N) auxiliary space.
 void closest_numbers(vector<int>& input) {
 
     if (input.size() < 2) {
@@ -19,48 +23,70 @@ void closest_numbers(vector<int>& input) {
         return;
     }
 
-    map<int,int> answer;
-    for (const int value : input) {
-        answer.try_emplace(value, 0);
-    }
-
     ranges::sort(input);
 
-    // Find the smallest difference
-    int smallestDifference = INT_MAX;
+    // Widen before subtracting so integer extremes cannot overflow.
+    long long smallestDifference = LLONG_MAX;
     for (size_t i = 0; i + 1 < input.size(); ++i) {
-    	if(input[i + 1] - input[i] < smallestDifference) {
-    		smallestDifference = input[i + 1] - input[i];
-    	}
+        smallestDifference = min(
+            smallestDifference,
+            static_cast<long long>(input[i + 1]) - input[i]);
     }
 
-    // Iterate over the map and find smallest diff pairs
-    for(auto it = answer.begin(); it != answer.end(); it++) {
-    	int key = it->first;
-    	auto it2 = answer.find(key+smallestDifference);
-    	if(it2 != answer.end()) {
-    		// Found SD pair, increment both indices
-    		it->second++;
-    		it2->second++;
-    	}
+    // Count both endpoints of each closest adjacent pair, including duplicates.
+    map<int, size_t> answer;
+    for (size_t i = 0; i + 1 < input.size(); ++i) {
+        if (static_cast<long long>(input[i + 1]) - input[i] == smallestDifference) {
+            ++answer[input[i]];
+            ++answer[input[i + 1]];
+        }
     }
 
-    // Print solution
+    // The map prints the pair endpoints in sorted order.
     for (const auto& [value, count] : answer) {
-        for (int i = 0; i < count; ++i) {
+        for (size_t i = 0; i < count; ++i) {
             cout << value << " ";
         }
     }
     cout << endl;
 }
 
+// Alternative implementation: sorted neighbors contain all closest pairs.
+// Time: O(N*log(N)); auxiliary space: O(1), excluding sort's stack space.
+void closest_numbers_adjacent(vector<int>& input)
+{
+    if (input.size() < 2) {
+        cout << '\n';
+        return;
+    }
+
+    ranges::sort(input);
+
+    long long smallestDifference = LLONG_MAX;
+    for (size_t i = 0; i + 1 < input.size(); ++i) {
+        smallestDifference = min(
+            smallestDifference,
+            static_cast<long long>(input[i + 1]) - input[i]);
+    }
+
+    for (size_t i = 0; i + 1 < input.size(); ++i) {
+        if (static_cast<long long>(input[i + 1]) - input[i]
+            == smallestDifference) {
+            cout << input[i] << ' ' << input[i + 1] << ' ';
+        }
+    }
+    cout << '\n';
+}
+
 int main() {
 
 	vector<int> in = {5, 4, 3, 2, 1}; // smallest 1 - pair 1 2, 2 3, 3 4, 4 5
     closest_numbers(in); //
+    closest_numbers_adjacent(in);
 
 	in = {9, 6, 4, 2, 1};
     closest_numbers(in); // smallest 1 - pair 1 2
+    closest_numbers_adjacent(in);
 
 
 	return 0;

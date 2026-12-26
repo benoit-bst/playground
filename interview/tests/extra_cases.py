@@ -34,11 +34,36 @@ SORT_CHECKS = r"""
 for name, functions in {
     "bubble_sort.cc": ("bubbleSort", "op_bubbleSort"),
     "heap_sort.cc": ("heapSort",),
+    "merge_sort.cc": ("mergeSort", "mergeSort_std"),
     "quick_sort.cc": ("insertionSort",),
+    "tim_sort.cc": ("timSort",),
+    "tree_sort.cc": ("treeSort",),
 }.items():
     CASES["sorting/" + name] = SORT_CHECKS + "\n".join(
         f"check({function});" for function in functions
     )
+
+# Exercise run boundaries and multiple merge passes, plus skewed search trees.
+for name, function in {"tim_sort.cc": "timSort", "tree_sort.cc": "treeSort"}.items():
+    CASES["sorting/" + name] += r"""
+        const auto check_large = [](auto sort_values) {
+            for (const int length : {31, 32, 33, 63, 64, 65, 127, 128, 129, 257}) {
+                for (int pattern = 0; pattern < 4; ++pattern) {
+                    std::vector<int> values(length);
+                    for (int i = 0; i < length; ++i) {
+                        if (pattern == 0) values[i] = i;
+                        else if (pattern == 1) values[i] = length - i;
+                        else if (pattern == 2) values[i] = 7;
+                        else values[i] = ((i * 37) % 101) - 50;
+                    }
+                    auto expected = values;
+                    std::ranges::sort(expected);
+                    sort_values(values);
+                    assert(values == expected);
+                }
+            }
+        };
+    """ + f"check_large({function});"
 
 SEARCH_CHECKS = r"""
     for (const auto& values : std::vector<std::vector<int>>{
@@ -58,6 +83,8 @@ CASES["searching/binary_search.cc"] = (
     "return binarySearch(values, target, 0, static_cast<int>(values.size()) - 1); });"
     "check([](std::span<const int> values, int target) {"
     "return iterative_binarySearch(values, 0, static_cast<int>(values.size()) - 1, target); });"
+    "check([](std::span<const int> values, int target) {"
+    "return binarySearch(values, target); });"
 )
 CASES["searching/interpolation_search.cc"] = (
     "const auto search_values = [](std::span<const int> values, int target) {"
@@ -107,33 +134,83 @@ CASES.update({
             }
         }
     """,
+    "arrays/divisible_sum_pairs.cc": r"""
+        for (std::size_t length = 0, combinations = 1; length <= 5;
+             ++length, combinations *= 3) {
+            for (std::size_t code = 0; code < combinations; ++code) {
+                std::vector<int> values(length);
+                auto digits = code;
+                for (auto& value : values) {
+                    value = static_cast<int>(digits % 3) - 1;
+                    digits /= 3;
+                }
+                const auto original = values;
+                for (int k = 1; k <= 7; ++k) {
+                    long long expected = 0;
+                    for (std::size_t i = 0; i < length; ++i)
+                        for (std::size_t j = i + 1; j < length; ++j)
+                            if ((static_cast<long long>(values[i]) + values[j]) % k == 0)
+                                ++expected;
+                    assert(divisible_sum_pairs(k, values) == expected);
+                    assert(divisible_sum_pairs_brute_force(k, values) == expected);
+                }
+                assert(values == original);
+            }
+        }
+        const std::vector<int> extremes{INT_MIN, INT_MIN, INT_MAX, INT_MAX, -1, 0};
+        for (int k = 1; k <= 7; ++k)
+            assert(divisible_sum_pairs(k, extremes)
+                   == divisible_sum_pairs_brute_force(k, extremes));
+        assert(divisible_sum_pairs_brute_force(INT_MAX, {INT_MAX, INT_MAX}) == 1);
+        assert(divisible_sum_pairs(1, std::vector<int>(100000, 0)) == 4999950000LL);
+        for (const auto count_pairs : {divisible_sum_pairs, divisible_sum_pairs_brute_force}) {
+            for (const int k : {0, -1, INT_MIN}) {
+                bool rejected = false;
+                try { count_pairs(k, extremes); }
+                catch (const std::invalid_argument&) { rejected = true; }
+                assert(rejected);
+            }
+        }
+    """,
     "arrays/arrays_left_rotation.cc": r"""
         array_left_rotation({}, 5);
+        array_right_rotation({}, 5);
         for (int length = 0; length <= 20; ++length) {
             for (int count = -2; count <= 2 * length + 1; ++count) {
                 std::vector<int> values;
                 for (int i = 0; i < length; ++i)
                     values.push_back(i);
+                auto right_values = values;
+                const auto* right_storage = right_values.data();
                 const auto* storage = values.data();
                 const auto capacity = values.capacity();
                 array_left_rotation(values, count);
+                array_right_rotation(right_values, count);
+                assert(right_values.data() == right_storage);
                 assert(values.size() == static_cast<std::size_t>(length));
                 assert(values.data() == storage && values.capacity() == capacity);
                 for (int i = 0; i < length; ++i) {
                     const auto shift = count > 0 ? count % length : 0;
                     assert(values[i] == (i + shift) % length);
+                    assert(right_values[i] == (i - shift + length) % length);
                 }
             }
         }
         auto values = std::array{1, 2, 3, 4};
         array_left_rotation(values, INT_MAX);
         assert((values == std::array{4, 1, 2, 3}));
+        array_right_rotation(values, INT_MAX);
+        assert((values == std::array{1, 2, 3, 4}));
         auto padded = std::array{99, 1, 2, 3, 4, 88};
         array_left_rotation(std::span{padded}.subspan(1, 4), 1);
         assert((padded == std::array{99, 2, 3, 4, 1, 88}));
+        array_right_rotation(std::span{padded}.subspan(1, 4), 1);
+        assert((padded == std::array{99, 1, 2, 3, 4, 88}));
         auto duplicates = std::array{1, 1, 2, 2, 3};
         array_left_rotation(duplicates, 2);
         assert((duplicates == std::array{2, 2, 3, 1, 1}));
+        array_right_rotation(duplicates, 2);
+        assert((duplicates == std::array{1, 1, 2, 2, 3}));
     """,
     "arrays/dutch_national_flag.cc": r"""
         for (auto values : std::vector<std::vector<int>>{

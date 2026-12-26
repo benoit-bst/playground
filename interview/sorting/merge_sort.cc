@@ -5,6 +5,7 @@
  * Compile (GCC, from this directory): g++ -std=c++20 merge_sort.cc -o /tmp/merge_sort
  * Run: /tmp/merge_sort
  */
+#include <algorithm>
 #include <array>
 #include <iostream>
 #include <span>
@@ -47,6 +48,28 @@ void mergeSort(span<int> arr)
         arr[k] = merged[k];
 }
 
+// Alternative: use the standard library to merge the sorted halves.
+// Time: O(N log N), extra space: O(N).
+void mergeSort_std(span<int> arr)
+{
+    if (arr.size() < 2)
+        return;
+
+    const auto mid = arr.size() / 2;
+    auto left = arr.first(mid);
+    auto right = arr.subspan(mid);
+
+    mergeSort_std(left);
+    mergeSort_std(right);
+
+    vector<int> merged(arr.size());
+    merge(left.begin(), left.end(),
+          right.begin(), right.end(),
+          merged.begin());
+
+    copy(merged.begin(), merged.end(), arr.begin());
+}
+
 void printArray(span<const int> arr)
 {
     for (const int value : arr)
@@ -58,9 +81,13 @@ int main()
 {
     auto arr = array{ 12, 11, 13, 5, 6, 7 };
 
+    auto alternative = arr;
     mergeSort(arr);
+    mergeSort_std(alternative);
 
-    cout << "Sorted array is \n";
+    cout << "Sorted array (manual merge):\n";
     printArray(arr);
+    cout << "Sorted array (std::merge):\n";
+    printArray(alternative);
     return 0;
 }

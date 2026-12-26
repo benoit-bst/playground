@@ -218,8 +218,11 @@ problem; some original implementations are incomplete (see the source notes).
 - [`bubble_sort.cc`](sorting/bubble_sort.cc) — Sort values into ascending order by repeatedly swapping adjacent out-of-order values.
 - [`counting_sort.cc`](sorting/counting_sort.cc) — Sort integers by counting occurrences; the first variant requires nonnegative inputs.
 - [`heap_sort.cc`](sorting/heap_sort.cc) — Sort values in ascending order by building a max-heap and repeatedly extracting its maximum.
+- [`merge_sort.cc`](sorting/merge_sort.cc) — Sort values by recursively merging sorted halves, using manual and standard-library variants.
 - [`overloading_sort.cpp`](sorting/overloading_sort.cpp) — Sort strings lexicographically, except that a longer string precedes its own prefix.
 - [`quick_sort.cc`](sorting/quick_sort.cc) — Practice insertion sort by shifting larger prefix elements; despite the filename, this is not quicksort.
+- [`tim_sort.cc`](sorting/tim_sort.cc) — Practice simplified fixed-run Timsort by insertion-sorting small runs and merging them.
+- [`tree_sort.cc`](sorting/tree_sort.cc) — Sort values by building a binary search tree and visiting its nodes in order.
 
 ## strings
 

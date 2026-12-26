@@ -119,10 +119,26 @@ CASES = {
         assert(climbingLeaderboard({}, {}).empty());
     """,
     "arrays/closest_numbers.cc": r"""
-        std::vector<int> values;
-        closest_numbers(values);
-        values = {1};
-        closest_numbers(values);
+        const std::vector<std::pair<std::vector<int>, std::string>> samples{
+            {{}, "\n"}, {{1}, "\n"},
+            {{5, 4, 3, 2, 1}, "1 2 2 3 3 4 4 5 \n"},
+            {{9, 6, 4, 2, 1}, "1 2 \n"},
+            {{1, 1, 1}, "1 1 1 1 \n"},
+            {{2, 1, 2, 1}, "1 1 2 2 \n"},
+            {{-8, -3, -2}, "-3 -2 \n"},
+            {{INT_MAX, INT_MIN}, "-2147483648 2147483647 \n"},
+            {{INT_MAX, INT_MAX - 1, INT_MIN}, "2147483646 2147483647 \n"}};
+        for (const auto sort_pairs : {closest_numbers, closest_numbers_adjacent}) {
+            for (const auto& [input, expected] : samples) {
+                auto values = input;
+                std::ostringstream capture;
+                auto* previous = std::cout.rdbuf(capture.rdbuf());
+                sort_pairs(values);
+                std::cout.rdbuf(previous);
+                assert(capture.str() == expected);
+                assert(std::ranges::is_sorted(values));
+            }
+        }
     """,
     "greedy/cut_the_stick.cc": r"""
         std::ostringstream capture;
@@ -152,7 +168,31 @@ CASES = {
     "sorting/counting_sort.cc": r"""
         assert(counting_sort({}).empty());
         const std::vector<int> values{4, 1, 1, 0};
+        assert(findMaximum(values) == 4);
+        assert(findMaximum(std::vector<int>{-8, -2, -5}) == -2);
+        assert(findMaximum(std::vector<int>{INT_MIN}) == INT_MIN);
+        assert(findMaximum(std::vector<int>{INT_MIN, INT_MAX}) == INT_MAX);
+        bool empty_rejected = false;
+        try { findMaximum({}); }
+        catch (const std::invalid_argument&) { empty_rejected = true; }
+        assert(empty_rejected);
         assert((counting_sort(values) == std::vector<int>{0, 1, 1, 4}));
+        for (auto input : std::vector<std::vector<int>>{
+                {}, {0}, {3, 3, 3}, {0, 1, 2, 3}, {3, 2, 1, 0}}) {
+            auto expected = input;
+            std::ranges::sort(expected);
+            assert(counting_sort(input) == expected);
+            countSort(input);
+            assert(input == expected);
+        }
+        for (auto input : std::vector<std::vector<int>>{
+                {-8, -2, -5, -2}, {INT_MIN + 2, INT_MIN},
+                {INT_MAX, INT_MAX - 2}}) {
+            auto expected = input;
+            std::ranges::sort(expected);
+            countSort(input);
+            assert(input == expected);
+        }
         std::vector<int> signed_values{-2, 0, 3, -2};
         countSort(signed_values);
         assert((signed_values == std::vector<int>{-2, -2, 0, 3}));

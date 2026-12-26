@@ -5,24 +5,44 @@
  * Compile (GCC, from this directory): g++ -std=c++20 divisible_sum_pairs.cc -o /tmp/divisible_sum_pairs
  * Run: /tmp/divisible_sum_pairs
  */
-#include <bits/stdc++.h>
+#include <iostream>
+#include <stdexcept>
+#include <vector>
 
 using namespace std;
 
-// O(N^2)
-// O(1)
-int divisible_sum_pairs(int k, vector<int>& s) {
+// O(N + K) time, O(K) auxiliary space.
+long long divisible_sum_pairs(int k, const vector<int>& values) {
+    if (k <= 0)
+        throw invalid_argument("k must be positive");
+    vector<long long> remainder_count(k, 0);
+    long long pairs = 0;
 
-    int count = 0;
-    int n = s.size();
-    for(int i = 0; i < n; i++) {
-        for(int j = i + 1; j < n; j++) {
-            if((s[i] + s[j]) % k == 0) {
-                count++;
+    for (const int value : values) {
+        int remainder = value % k;
+        if (remainder < 0) remainder += k;
+        const int complement = (k - remainder) % k;
+
+        pairs += remainder_count[complement];
+        ++remainder_count[remainder];
+    }
+
+    return pairs;
+}
+
+// Original brute-force implementation: O(N^2) time, O(1) auxiliary space.
+long long divisible_sum_pairs_brute_force(int k, const vector<int>& values) {
+    if (k <= 0)
+        throw invalid_argument("k must be positive");
+    long long pairs = 0;
+    for (size_t i = 0; i < values.size(); ++i) {
+        for (size_t j = i + 1; j < values.size(); ++j) {
+            if ((static_cast<long long>(values[i]) + values[j]) % k == 0) {
+                ++pairs;
             }
         }
     }
-    return count;
+    return pairs;
 }
 
 int main()

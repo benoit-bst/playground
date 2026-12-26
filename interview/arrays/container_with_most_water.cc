@@ -9,6 +9,8 @@ Approach: Start at both ends. Only moving the shorter line can improve the
           limiting height enough to compensate for a smaller width.
 Compile (from this directory): g++ -std=c++20 container_with_most_water.cc -o /tmp/container_with_most_water
 Run: /tmp/container_with_most_water
+
+We maximize -> The area is width × shorter height = (8 - 1) × min(8, 7) = 7 × 7 = 49
 */
 #include <bits/stdc++.h>
 using namespace std;
