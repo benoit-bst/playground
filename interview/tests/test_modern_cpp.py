@@ -22,6 +22,7 @@ from classic_cases import CASES as CLASSIC_CASES
 from container_cases import CASES as CONTAINER_CASES
 from essential_cases import CASES as ESSENTIAL_CASES
 from extra_cases import CASES as EXTRA_CASES
+from tree_cases import CASES as TREE_CASES
 
 ROOT = Path(__file__).resolve().parents[1]
 CXX = shlex.split(os.environ.get("CXX", "g++"))
@@ -242,6 +243,7 @@ CASES.update(EXTRA_CASES)
 CASES.update(ESSENTIAL_CASES)
 CASES.update(CLASSIC_CASES)
 CASES.update(CONTAINER_CASES)
+CASES.update(TREE_CASES)
 
 
 class ModernCppTests(unittest.TestCase):

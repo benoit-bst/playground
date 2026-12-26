@@ -2,7 +2,7 @@
 
 [Back to the guide](README.md)
 
-All 167 exercises are grouped below by their primary topic. Open a source for
+All 173 exercises are grouped below by their primary topic. Open a source for
 its goal, example, and compile/run instructions. Expected examples describe the
 problem; some original implementations are incomplete (see the source notes).
 
@@ -108,6 +108,9 @@ problem; some original implementations are incomplete (see the source notes).
 
 ## data_structures/trees
 
+- [`avl_tree.cc`](data_structures/trees/avl_tree.cc) — Insert and search unique integers in a self-balancing BST using AVL rotations.
+- [`binary_heap.cc`](data_structures/trees/binary_heap.cc) — Build a vector-backed binary max-heap with insertion and maximum extraction.
+- [`binary_tree.cc`](data_structures/trees/binary_tree.cc) — Build a general binary tree; traverse it in preorder, inorder, and postorder, and find its size and height.
 - [`BST.cpp`](data_structures/trees/BST.cpp) — Practice binary tree traversal, mirroring, and binary-search-tree operations.
 - [`binary_tree_level_order.cc`](data_structures/trees/binary_tree_level_order.cc) — Visit a binary tree one level at a time, left to right.
 - [`fenwick_tree.cc`](data_structures/trees/fenwick_tree.cc) — Maintain an integer array under point additions and answer prefix/range sums.

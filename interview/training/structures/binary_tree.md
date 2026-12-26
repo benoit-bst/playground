@@ -23,7 +23,8 @@ constant-time scalar operations; payload and comparator costs may add work.
 | Operation | Cost |
 | --- | --- |
 | Unordered value search / DFS / BFS | O(n) |
-| DFS recursion stack | O(h), worst O(n) |
+| DFS recursion stack / iterative inorder stack | O(h), worst O(n) |
+| Inorder traversal output | O(n) |
 | BFS queue | O(w), worst O(n) |
 | Storage | O(n) nodes |
 
@@ -41,6 +42,8 @@ Standalone C++20 example:
 ```cpp
 #include <memory>
 #include <cassert>
+#include <stack>
+#include <vector>
 
 struct Node {
     int value;
@@ -48,14 +51,62 @@ struct Node {
     explicit Node(int v) : value(v) {}
 };
 
+// Left -> node -> right, using an explicit stack instead of recursion.
+// Nodes are borrowed and are neither modified nor deleted.
+std::vector<int> inorder_iterative(const Node* root) {
+    std::vector<int> result;
+    std::stack<const Node*> pending;
+    const Node* current = root;
+
+    while (current != nullptr || !pending.empty()) {
+        // Remember each ancestor while descending as far left as possible.
+        while (current != nullptr) {
+            pending.push(current);
+            current = current->left.get();
+        }
+
+        current = pending.top();
+        pending.pop();
+        result.push_back(current->value);
+        current = current->right.get(); // Explore this subtree next.
+    }
+    return result;
+}
+
 int main() {
+    assert(inorder_iterative(nullptr).empty());
     auto root = std::make_unique<Node>(10);
+    assert((inorder_iterative(root.get()) == std::vector<int>{10}));
     root->left = std::make_unique<Node>(5);
     root->right = std::make_unique<Node>(20);
-    assert(root->left->value == 5);
+    root->left->right = std::make_unique<Node>(7);
+    assert((inorder_iterative(root.get()) == std::vector<int>{5, 7, 10, 20}));
+    assert(root->left->value == 5); // Traversal leaves the tree unchanged.
 }
 
 ```
+
+The example tree and traversal steps (stack top is on the right):
+
+```text
+       10
+      /  \
+     5    20
+      \
+       7
+
+Step   Action                         Stack      Output
+ 1     Push the left path 10, 5       [10, 5]    []
+ 2     Pop/visit 5; go right to 7      [10]       [5]
+ 3     Push 7, then pop/visit it      [10]       [5, 7]
+ 4     Pop/visit 10; go right to 20   []         [5, 7, 10]
+ 5     Push 20, then pop/visit it     []         [5, 7, 10, 20]
+```
+
+Each node is pushed and popped once: O(n) time, O(h) stack space, plus O(n)
+for the returned vector. Inorder produces sorted values only for a binary
+**search** tree, not for an arbitrary binary tree. The traversal avoids recursive
+calls, but destroying a deeply skewed `unique_ptr` tree may still recurse.
 
 ## Practice
 
@@ -64,6 +115,12 @@ int main() {
 - [data_structures/trees/serialize_binary_tree.cc](../../data_structures/trees/serialize_binary_tree.cc)
 
 ## Interview checkpoint
+
+**How do you traverse inorder without recursion?**
+
+**Short answer:** Push the current node and keep moving left. When you reach null,
+pop and visit a node, then move to its right child. Continue until both the
+current node is null and the stack is empty.
 
 **Does a binary tree automatically support fast lookup?**
 
