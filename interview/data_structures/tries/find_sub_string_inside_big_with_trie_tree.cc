@@ -1,6 +1,6 @@
 /*
  * Goal: Build a suffix trie of lowercase text to find all starting positions of small patterns.
- * Example: Text "icanfrommissipican", pattern "can" gives zero-based positions 1 and 14.
+ * Example: Text "icanfrommissipican", pattern "can" gives zero-based positions 1 and 15.
  *
  * Compile (GCC, from this directory): g++ -std=c++20 find_sub_string_inside_big_with_trie_tree.cc -o /tmp/find_sub_string_inside_big_with_trie_tree
  * Run: /tmp/find_sub_string_inside_big_with_trie_tree
@@ -152,6 +152,57 @@ int main() {
         key can
         key an
         key n
+
+        Tree after load(root, str):
+        Each node has 26 child slots: a=0, b=1, ..., z=25.
+        Only occupied slots are shown; all others contain nullptr.
+
+                                              ROOT
+                                                |
+                  +------+------+------+------+------+------+------+------+------+
+        slot:    [0]    [2]    [5]    [8]   [12]   [13]   [14]   [15]   [17]   [18]
+                  |      |      |      |      |      |      |      |      |      |
+                  a      c      f      i      m      n      o      p      r      s
+                  |      |      |      |      |      |      |      |      |      |
+                 ...    ...    ...    ...    ...    ...    ...    ...    ...    ...
+
+        Zoom on the i branch (brackets on edges are the parent's child slot):
+
+                                      i
+                               indexes=[0,9,12,14]
+                                      |
+                          +-----------+-----------+
+                         [2]         [15]        [18]
+                          |           |           |
+                          c           p           s
+                   indexes=[0,14]      |           |
+                         [0]         [8]         [18]
+                          |           |           |
+                          a           i           s
+                         [13]        [2]         [8]
+                          |           |           |
+                          n           c           i
+                   indexes=[0,14]     [0]         [15]
+                         [5]          |           |
+                          |           a           p
+                          f          [13]        [8]
+                    indexes=[0]       |           |
+                          |           n           i
+                         ...     indexes=[12]    [2]
+                                                  |
+                                                  c
+                                                 [0]
+                                                  |
+                                                  a
+                                                 [13]
+                                                  |
+                                                  n
+                                             indexes=[9]
+
+        root.nodes[8]->nodes[2]->nodes[0]->nodes[13] follows i -> c -> a -> n.
+        That node stores indexes=[0,14], the starting positions of "ican".
+        The other indexes vectors are omitted for clarity, not empty.
+        "..." means descendants are omitted, not an empty slot.
     */
 
     auto hash_positions = find_substring_inside_big(root, str, smalls);
@@ -162,7 +213,7 @@ int main() {
             cout << idx << " ";
         }
         cout << endl;
-    } // anfr - 2 , i - 0 9 12 14 , ipi - 12 , omn - 6 , can - 1 15
+    } // anfr - 2 , i - 0 9 12 14 , ipi - 12 , omm - 6 , can - 1 15
 
     return 0;
 }

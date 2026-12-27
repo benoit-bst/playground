@@ -93,6 +93,74 @@ CASES["searching/interpolation_search.cc"] = (
 )
 
 CASES.update({
+    "data_structures/graphs/graph_basics.cc": r"""
+        const auto rejects = [](auto action) {
+            bool rejected = false;
+            try { action(); }
+            catch (const std::out_of_range&) { rejected = true; }
+            assert(rejected);
+        };
+        Graph empty;
+        assert(empty.size() == 0);
+        rejects([&] { empty.search(0, 0); });
+        rejects([&] { empty.hasEdge(0, 0); });
+        rejects([&] { empty.addEdge(0, 0); });
+        assert(empty.addVertex() == 0 && empty.search(0, 0));
+        assert(!empty.hasEdge(0, 0));
+
+        // Exhaust every simple undirected graph with up to five vertices.
+        for (std::size_t n = 1; n <= 5; ++n) {
+            std::vector<std::pair<std::size_t, std::size_t>> edges;
+            for (std::size_t u = 0; u < n; ++u)
+                for (std::size_t v = u + 1; v < n; ++v)
+                    edges.push_back({u, v});
+            for (std::size_t mask = 0; mask < (std::size_t{1} << edges.size()); ++mask) {
+                Graph graph(n);
+                std::vector<std::vector<bool>> direct(n, std::vector<bool>(n, false));
+                for (std::size_t bit = 0; bit < edges.size(); ++bit) {
+                    if ((mask & (std::size_t{1} << bit)) == 0) continue;
+                    const auto [u, v] = edges[bit];
+                    graph.addEdge(u, v);
+                    direct[u][v] = direct[v][u] = true;
+                }
+                auto reachable = direct;
+                for (std::size_t u = 0; u < n; ++u) reachable[u][u] = true;
+                // Independent transitive-closure oracle, not another BFS.
+                for (std::size_t k = 0; k < n; ++k)
+                    for (std::size_t u = 0; u < n; ++u)
+                        for (std::size_t v = 0; v < n; ++v)
+                            reachable[u][v] = reachable[u][v]
+                                || (reachable[u][k] && reachable[k][v]);
+                for (std::size_t u = 0; u < n; ++u)
+                    for (std::size_t v = 0; v < n; ++v) {
+                        assert(graph.hasEdge(u, v) == direct[u][v]);
+                        assert(graph.search(u, v) == reachable[u][v]);
+                    }
+            }
+        }
+        Graph graph(3);
+        graph.addEdge(0, 1);
+        graph.addEdge(0, 1); // Duplicate edges.
+        graph.addEdge(1, 1); // Self-loop.
+        assert(graph.hasEdge(1, 0) && graph.hasEdge(1, 1));
+        assert(!graph.search(0, 2));
+        assert(graph.addVertex() == 3);
+        graph.addEdge(2, 3);
+        assert(graph.search(2, 3) && !graph.search(0, 3));
+        graph.addEdge(1, 2);
+        assert(graph.search(0, 3));
+        rejects([&] { graph.addEdge(0, graph.size()); });
+        rejects([&] { graph.addEdge(graph.size(), 0); });
+        rejects([&] { graph.hasEdge(0, graph.size()); });
+        rejects([&] { graph.hasEdge(graph.size(), 0); });
+        rejects([&] { graph.search(0, graph.size()); });
+        rejects([&] { graph.search(graph.size(), 0); });
+        Graph copied = graph;
+        const auto extra = copied.addVertex();
+        copied.addEdge(0, extra);
+        assert(copied.search(extra, 3) && graph.size() == 4);
+        rejects([&] { graph.search(0, extra); });
+    """,
     "arrays/move_zero_to_the_left.cc": r"""
         for (const auto& input : std::vector<std::vector<int>>{
                 {}, {0}, {1}, {0, 0}, {1, 2, 3}, {0, 1, 0, -2, 3, 0}}) {

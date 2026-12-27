@@ -2,7 +2,7 @@
 
 [Back to the guide](README.md)
 
-All 173 exercises are grouped below by their primary topic. Open a source for
+All 174 exercises are grouped below by their primary topic. Open a source for
 its goal, example, and compile/run instructions. Expected examples describe the
 problem; some original implementations are incomplete (see the source notes).
 
@@ -64,6 +64,7 @@ problem; some original implementations are incomplete (see the source notes).
 
 - [`course_schedule.cc`](data_structures/graphs/course_schedule.cc) — Decide whether every course can be completed given prerequisite pairs.
 - [`dijkstra_shortest_path.cc`](data_structures/graphs/dijkstra_shortest_path.cc) — Find shortest distances from one source in a directed weighted graph.
+- [`graph_basics.cc`](data_structures/graphs/graph_basics.cc) — Create an undirected adjacency-list graph, insert vertices and edges, and search for edges or paths with BFS.
 - [`graphTest.cpp`](data_structures/graphs/graphTest.cpp) — Build a directed graph and compare breadth-first and depth-first traversals.
 - [`prims_algo_min_spanning_tree.cc`](data_structures/graphs/prims_algo_min_spanning_tree.cc) — Use Prim's algorithm to connect all vertices of a connected weighted undirected graph at minimum cost.
 - [`redundant_connection.cc`](data_structures/graphs/redundant_connection.cc) — Find the first undirected edge whose endpoints are already connected.

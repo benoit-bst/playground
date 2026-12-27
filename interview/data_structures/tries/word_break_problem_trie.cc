@@ -58,8 +58,11 @@ void insert(struct TrieNode *root, string key)
     pCrawl->isEndOfWord = true;
 }
 
-// Returns true if key presents in trie, else
-// false
+// Returns true if key presents in trie, else false.
+// Let m = key.length(); assumes key contains only lowercase a-z.
+// Time: O(m) worst case, following one trie edge per character.
+// Extra space: O(m) because key is passed by value and may be copied;
+//              the traversal itself uses O(1) space (no recursion).
 bool search(struct TrieNode *root, string key)
 {
     struct TrieNode *pCrawl = root;
@@ -79,18 +82,15 @@ bool search(struct TrieNode *root, string key)
 //----------------------------------------
 // find
 //----------------------------------------
-//
-// returns true if string can be segmented into
-// space separated words, otherwise returns false
-//
-//
-// Insert and search costs O(key_length),
-// however the memory requirements of Trie
-// is O(ALPHABET_SIZE * key_length * N)
-// where N is number of keys in Trie
-// time : O(KEY_length * KEY_length * 2^KEY-length) ->
-//
-// space : worst O(max_key_length * nb_key)
+// Returns true if str can be segmented into dictionary words.
+// Let n = str.length(); assumes str contains only lowercase a-z.
+// Time: O(2^n) worst case: no memoization, so suffixes are solved repeatedly.
+//       For a suffix of length k, constructing/searching all prefixes costs
+//       O(k^2), and recursion may try every shorter suffix. Thus
+//       T(n) <= sum(T(j), j=0..n-1) + O(n^2), which gives O(2^n).
+// Extra space: O(n^2), excluding the already-built trie. Recursion depth is
+//              O(n), but each active call owns a string; their lengths can
+//              sum to n + (n-1) + ... + 1 because substr() copies characters.
 bool wordBreak(string str, TrieNode *root)
 {
     int size = str.size();
